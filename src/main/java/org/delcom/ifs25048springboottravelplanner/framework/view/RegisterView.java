@@ -8,6 +8,7 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -33,6 +34,7 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
     private final PasswordField password = new PasswordField("Password");
     private final PasswordField confirmPassword = new PasswordField("Confirm password");
     private final Button createAccount = new Button("Create my account");
+    private final ProgressBar progress = AuthUi.progress("register-progress", "Creating account");
 
     public RegisterView(AuthUseCase authUseCase, AuthSession authSession) {
         this.authUseCase = authUseCase;
@@ -124,6 +126,7 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
         createAccount.addClassName("ge-primary-button");
         createAccount.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         createAccount.setWidthFull();
+        AuthUi.bindProgress(createAccount, progress);
         createAccount.addClickListener(event -> submitRegistration());
 
         HorizontalLayout footer = new HorizontalLayout();
@@ -136,7 +139,7 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
 
         Span privacy = new Span("Your account details are private and protected.");
         privacy.addClassName("ge-privacy-note");
-        form.add(eyebrow, title, copy, fullName, username, password, confirmPassword, createAccount, footer, privacy);
+        form.add(eyebrow, title, copy, fullName, username, password, confirmPassword, createAccount, progress, footer, privacy);
         panel.add(form);
         return panel;
     }
@@ -145,11 +148,13 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
         if (fullName.getValue().isBlank() || username.getValue().isBlank()
                 || password.getValue().isBlank() || confirmPassword.getValue().isBlank()) {
             Notification.show("Please complete all fields.");
+            AuthUi.finish(progress);
             return;
         }
         if (!password.getValue().equals(confirmPassword.getValue())) {
             Notification.show("The passwords do not match.");
             confirmPassword.focus();
+            AuthUi.finish(progress);
             return;
         }
         createAccount.setEnabled(false);
@@ -164,6 +169,7 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
             Notification.show(message == null || message.isBlank()
                     ? "We couldn't create your account. Please try again." : message);
         } finally {
+            AuthUi.finish(progress);
             createAccount.setEnabled(true);
             createAccount.setText("Create my account");
         }

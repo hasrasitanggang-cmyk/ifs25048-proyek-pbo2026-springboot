@@ -9,6 +9,7 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -30,6 +31,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     private final TextField username = new TextField("Username");
     private final PasswordField password = new PasswordField("Password");
     private final Button signIn = new Button("Sign in to your studio");
+    private final ProgressBar progress = AuthUi.progress("login-progress", "Signing in");
 
     public LoginView(AuthSession authSession) {
         this.authSession = authSession;
@@ -94,14 +96,14 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         Paragraph description = new Paragraph("Sign in to pick up where your travel ideas left off.");
         description.addClassName("ge-form-copy");
 
-        username.setId("login-username");
+        AuthUi.nativeInputId(username, "login-username");
         username.setPlaceholder("e.g. sara.explorer");
         username.setRequiredIndicatorVisible(true);
         username.setClearButtonVisible(true);
         username.setWidthFull();
         username.addClassName("ge-input");
 
-        password.setId("login-password");
+        AuthUi.nativeInputId(password, "login-password");
         password.setPlaceholder("Enter your password");
         password.setRequiredIndicatorVisible(true);
         password.setRevealButtonVisible(true);
@@ -112,6 +114,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         signIn.addClassName("ge-primary-button");
         signIn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         signIn.setWidthFull();
+        AuthUi.bindProgress(signIn, progress);
         signIn.addClickListener(event -> submitLogin());
 
         HorizontalLayout footer = new HorizontalLayout();
@@ -124,7 +127,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
 
         Span privacy = new Span("Your account and travel plans stay yours.");
         privacy.addClassName("ge-privacy-note");
-        form.add(eyebrow, title, description, username, password, signIn, footer, privacy);
+        form.add(eyebrow, title, description, username, password, signIn, progress, footer, privacy);
         panel.add(form);
         return panel;
     }
@@ -132,6 +135,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     private void submitLogin() {
         if (username.getValue().isBlank() || password.getValue().isBlank()) {
             Notification.show("Please enter your username and password.");
+            AuthUi.finish(progress);
             return;
         }
         signIn.setEnabled(false);
@@ -144,6 +148,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
             Notification.show(message == null || message.isBlank()
                     ? "Unable to sign in. Please check your details." : message);
         } finally {
+            AuthUi.finish(progress);
             signIn.setEnabled(true);
             signIn.setText("Sign in to your studio");
         }

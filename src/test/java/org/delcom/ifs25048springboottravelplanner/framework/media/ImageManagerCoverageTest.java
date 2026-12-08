@@ -29,7 +29,7 @@ class ImageManagerCoverageTest {
         verify(storage).delete("new-key.png"); verify(storage,never()).delete("old.png");
     }
     @Test void blankPhotoAndCleanupFailureAreSafe() throws Exception {
-        when(trips.find(1L,2L)).thenReturn(trip("  ")); assertNull(manager.cover(1L,2L)); verifyNoInteractions(storage);
+        when(trips.find(1L,2L)).thenReturn(trip("  ")); assertNull(manager.cover(1L,2L)); assertNull(manager.coverContent(1L,2L)); verifyNoInteractions(storage);
         when(trips.find(1L,2L)).thenReturn(trip("old.png")); when(storage.delete("old.png")).thenThrow(new DomainException("disk failure"));
         assertDoesNotThrow(()->manager.removeCover(1L,2L)); verify(trips).update(eq(1L),eq(2L),argThat(t->t.coverPath()==null)); verify(storage).delete("old.png");
     }

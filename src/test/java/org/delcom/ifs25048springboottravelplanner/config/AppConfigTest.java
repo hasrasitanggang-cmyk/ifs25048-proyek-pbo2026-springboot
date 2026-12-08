@@ -50,6 +50,8 @@ class AppConfigTest {
             assertNotNull(ctx.getBean(AuthSession.class));
             assertNotNull(ctx.getBean(FileStorage.class));
             assertNotNull(ctx.getBean(TripPresenter.class));
+            var upload = ctx.getBean("uploadServlet", org.springframework.boot.web.servlet.ServletRegistrationBean.class);
+            assertTrue(upload.getUrlMappings().contains("/uploads/*"));
             assertTrue(ctx.getBean(IUserRepository.class).findAll().isEmpty());
         }
     }
@@ -62,10 +64,12 @@ class AppConfigTest {
             var auth = ctx.getBean(AuthUseCase.class);
             var admin = auth.login("admin", "ExampleTestPassword!");
             assertEquals(Role.ADMIN, admin.role());
+            assertEquals(2, ctx.getBean(ITripRepository.class).findByUserId(admin.id()).size());
             ctx.getBean(UserUseCase.class).changePassword(admin.id(), "ExampleTestPassword!", "NewExamplePassword!");
             runner.run(args);
             assertEquals(admin.id(), auth.login("admin", "NewExamplePassword!").id());
             assertEquals(1, ctx.getBean(IUserRepository.class).findAll().size());
+            assertEquals(2, ctx.getBean(ITripRepository.class).findByUserId(admin.id()).size());
         }
     }
 

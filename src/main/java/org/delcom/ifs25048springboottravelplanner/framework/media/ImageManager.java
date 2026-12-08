@@ -5,10 +5,9 @@ import org.delcom.ifs25048springboottravelplanner.domain.entity.Trip;
 import org.delcom.ifs25048springboottravelplanner.domain.exception.DomainException;
 import org.delcom.ifs25048springboottravelplanner.usecase.TripUseCase;
 import org.delcom.ifs25048springboottravelplanner.usecase.UserUseCase;
-import java.util.Base64;
 import java.util.logging.Logger;
 
-/** Coordinates storage with the ownership-checked use cases. No public file URLs. */
+/** Coordinates storage with the ownership-checked use cases. Image URLs are served only after a session and ownership check. */
 public final class ImageManager {
     private static final Logger LOG = Logger.getLogger(ImageManager.class.getName());
     private final FileStorage storage;
@@ -18,10 +17,10 @@ public final class ImageManager {
         this.storage = storage; this.trips = trips; this.users = users;
     }
     public String cover(Long actor, Long id) throws DomainException {
-        return dataUrl(trips.find(actor,id).coverPath());
+        return imageUrl(trips.find(actor,id).coverPath(), "/uploads/trips/" + id);
     }
     public String profile(Long actor) throws DomainException {
-        return dataUrl(users.getProfile(actor).photoPath());
+        return imageUrl(users.getProfile(actor).photoPath(), "/uploads/profile");
     }
     public synchronized void replaceCover(Long actor, Long id, String name, byte[] data) throws DomainException {
         Trip old = trips.find(actor,id);
@@ -50,9 +49,22 @@ public final class ImageManager {
         var old = users.getProfile(actor);
         users.updateProfile(actor,old.fullName(),null); cleanup(old.photoPath());
     }
-    private String dataUrl(String key) throws DomainException {
+    public record ImageContent(String type, byte[] bytes) { }
+
+    public ImageContent coverContent(Long actor, Long id) throws DomainException {
+        return content(trips.find(actor, id).coverPath());
+    }
+    public ImageContent profileContent(Long actor) throws DomainException {
+        return content(users.getProfile(actor).photoPath());
+    }
+    private String imageUrl(String key, String path) throws DomainException {
         if (key == null || key.isBlank()) return null;
-        return "data:"+storage.contentType(key)+";base64,"+Base64.getEncoder().encodeToString(storage.read(key));
+        storage.contentType(key); // validates the opaque image key
+        return path + "?v=" + key;
+    }
+    private ImageContent content(String key) throws DomainException {
+        if (key == null || key.isBlank()) return null;
+        return new ImageContent(storage.contentType(key), storage.read(key));
     }
     private void cleanup(String key) {
         try { storage.delete(key); }

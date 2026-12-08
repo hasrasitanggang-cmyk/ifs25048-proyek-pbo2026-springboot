@@ -1,6 +1,6 @@
 spring:
   application:
-    name: ifs25048-pbo2026-springboot-travelplanner
+    name: ifs25048-proyek-pbo2026-springboot-travelplanner
   datasource:
     url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_DATABASE}
     username: ${DB_USERNAME}

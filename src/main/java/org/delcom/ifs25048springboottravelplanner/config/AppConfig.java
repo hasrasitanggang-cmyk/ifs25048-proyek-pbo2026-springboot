@@ -11,9 +11,16 @@ import org.delcom.ifs25048springboottravelplanner.framework.auth.AuthSession;
 import org.delcom.ifs25048springboottravelplanner.usecase.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.web.servlet.ServletRegistrationBean;
+import org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager;
+import org.delcom.ifs25048springboottravelplanner.framework.media.UploadServlet;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import javax.sql.DataSource;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import org.delcom.ifs25048springboottravelplanner.domain.entity.Trip;
+import org.delcom.ifs25048springboottravelplanner.domain.entity.TravelStyle;
 import java.time.Clock;
 import java.time.ZoneId;
 
@@ -91,6 +98,13 @@ public class AppConfig {
     }
 
     @Bean
+    public ServletRegistrationBean<UploadServlet> uploadServlet(AuthSession auth, ImageManager images) {
+        var registration = new ServletRegistrationBean<>(new UploadServlet(auth, images), "/uploads/*");
+        registration.setName("privateUploads");
+        return registration;
+    }
+
+    @Bean
     public TripPresenter tripPresenter() { return new TripPresenter(); }
 
     @Bean
@@ -100,16 +114,32 @@ public class AppConfig {
 
     @Bean
     public ApplicationRunner rootAdminInitializer(AuthUseCase auth, IUserRepository users,
+            TripUseCase trips, Clock clock,
             @Value("${app.root-username:admin}") String username,
             @Value("${app.root-password:}") String password) {
         return args -> {
             String normalized = username.trim().toLowerCase(java.util.Locale.ROOT);
-            if (users.findByUsername(normalized).isEmpty()
+            boolean newAdmin = users.findByUsername(normalized).isEmpty();
+            if (newAdmin
                     && (password.isBlank() || "CHANGE_ME".equals(password))) {
                 throw new IllegalStateException("Set a strong ROOT_PASSWORD in .env before first startup.");
             }
             // Existing admin is not reset; a conflicting normal user is rejected by the use case.
-            auth.ensureRootAdmin(username, password);
+            var admin = auth.ensureRootAdmin(username, password);
+            if (newAdmin) {
+                LocalDate start = LocalDate.now(clock).plusDays(30);
+                trips.create(admin.id(), new Trip(null, null, "Danau Toba", start, start.plusDays(2),
+                        TravelStyle.BUDGET, "Contoh perjalanan tiga hari, anggaran hanya ilustrasi.",
+                        "Hari 1: Tiba di Parapat\nHari 2: Jelajahi Samosir\nHari 3: Kembali pulang",
+                        new BigDecimal("2500000"), "Identitas\nPakaian\nPower bank",
+                        "Periksa cuaca dan biaya aktual sebelum berangkat.", null, null, null));
+                LocalDate bali = start.plusDays(30);
+                trips.create(admin.id(), new Trip(null, null, "Bali", bali, bali.plusDays(3),
+                        TravelStyle.RELAXED, "Contoh perjalanan empat hari, anggaran hanya ilustrasi.",
+                        "Hari 1: Tiba dan check-in\nHari 2: Ubud\nHari 3: Wisata pantai\nHari 4: Kembali pulang",
+                        new BigDecimal("5000000"), "Identitas\nPakaian\nTabir surya",
+                        "Periksa jadwal transportasi dan harga aktual.", null, null, null));
+            }
         };
     }
 }

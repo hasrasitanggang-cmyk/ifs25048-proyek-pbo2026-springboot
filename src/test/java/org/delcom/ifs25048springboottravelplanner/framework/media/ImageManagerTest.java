@@ -25,20 +25,20 @@ class ImageManagerTest {
     private byte[] png() throws Exception {var out=new ByteArrayOutputStream(); ImageIO.write(new BufferedImage(16,16,BufferedImage.TYPE_INT_RGB),"png",out); return out.toByteArray();}
     @Test void coverLifecycle() throws Exception {
         var manager=new ImageManager(new FileStorage(dir),trips,users); var a=user("alice"); var t=trip(a);
-        assertNull(manager.cover(a.id(),t.id())); manager.replaceCover(a.id(),t.id(),"a.png",png());
-        var old=trips.find(a.id(),t.id()).coverPath(); assertTrue(Files.exists(dir.resolve(old))); assertTrue(manager.cover(a.id(),t.id()).startsWith("data:image/png;base64,"));
+        assertNull(manager.cover(a.id(),t.id())); assertNull(manager.coverContent(a.id(),t.id())); manager.replaceCover(a.id(),t.id(),"a.png",png());
+        var old=trips.find(a.id(),t.id()).coverPath(); assertTrue(Files.exists(dir.resolve(old))); assertTrue(manager.cover(a.id(),t.id()).startsWith("/uploads/trips/"+t.id()+"?v=")); assertEquals("image/png",manager.coverContent(a.id(),t.id()).type()); assertArrayEquals(Files.readAllBytes(dir.resolve(old)),manager.coverContent(a.id(),t.id()).bytes());
         manager.replaceCover(a.id(),t.id(),"b.png",png()); assertFalse(Files.exists(dir.resolve(old)));
         var next=trips.find(a.id(),t.id()).coverPath(); manager.removeCover(a.id(),t.id()); assertFalse(Files.exists(dir.resolve(next))); assertNull(manager.cover(a.id(),t.id()));
     }
     @Test void profileLifecycle() throws Exception {
         var manager=new ImageManager(new FileStorage(dir),trips,users); var a=user("alice");
-        manager.replaceProfile(a.id(),"a.png",png()); var key=users.getProfile(a.id()).photoPath(); assertTrue(manager.profile(a.id()).startsWith("data:image/png;base64,"));
-        manager.removeProfile(a.id()); assertFalse(Files.exists(dir.resolve(key))); assertNull(manager.profile(a.id()));
+        manager.replaceProfile(a.id(),"a.png",png()); var key=users.getProfile(a.id()).photoPath(); assertTrue(manager.profile(a.id()).startsWith("/uploads/profile?v=")); assertEquals("image/png",manager.profileContent(a.id()).type()); assertArrayEquals(Files.readAllBytes(dir.resolve(key)),manager.profileContent(a.id()).bytes());
+        manager.removeProfile(a.id()); assertFalse(Files.exists(dir.resolve(key))); assertNull(manager.profile(a.id())); assertNull(manager.profileContent(a.id()));
     }
     @Test void rejectsOtherOwnerAndInvalidImage() throws Exception {
         var manager=new ImageManager(new FileStorage(dir),trips,users); var a=user("alice"); var b=user("bobby"); var t=trip(a);
         assertThrows(DomainException.class,()->manager.replaceCover(b.id(),t.id(),"x.png",png()));
-        assertThrows(DomainException.class,()->manager.cover(b.id(),t.id()));
+        assertThrows(DomainException.class,()->manager.cover(b.id(),t.id())); assertThrows(DomainException.class,()->manager.coverContent(b.id(),t.id()));
         assertThrows(DomainException.class,()->manager.removeCover(b.id(),t.id()));
         assertThrows(DomainException.class,()->manager.replaceCover(a.id(),t.id(),"x.png",new byte[]{1,2})); assertNull(manager.cover(a.id(),t.id()));
     }

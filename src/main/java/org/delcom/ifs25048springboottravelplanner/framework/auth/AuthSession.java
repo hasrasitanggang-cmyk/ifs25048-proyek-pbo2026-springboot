@@ -15,6 +15,7 @@ import java.util.Optional;
 /** Stateless bean: identity lives only in the current server-side HTTP session. */
 public final class AuthSession {
     private static final String USER_ID = AuthSession.class.getName() + ".USER_ID";
+    private static final String LOGGED_OUT_KEY = AuthSession.class.getName() + ".LOGGED_OUT";
     private final AuthUseCase auth;
     private final IUserRepository users;
 
@@ -31,6 +32,7 @@ public final class AuthSession {
         User user = auth.login(username, password);
         HttpSession session = request.getSession(true);
         request.changeSessionId(); // prevent session fixation after authentication
+        session.removeAttribute(LOGGED_OUT_KEY);
         session.setAttribute(USER_ID, user.id());
         return user;
     }
@@ -40,11 +42,14 @@ public final class AuthSession {
         return request == null ? Optional.empty() : currentUser(request.getHttpServletRequest());
     }
 
-    Optional<User> currentUser(HttpServletRequest request) throws DomainException {
+    public Optional<User> currentUser(HttpServletRequest request) throws DomainException {
         HttpSession session = request.getSession(false);
         if (session == null) return Optional.empty();
         Object identity;
-        try { identity = session.getAttribute(USER_ID); }
+        try {
+            if (Boolean.TRUE.equals(session.getAttribute(LOGGED_OUT_KEY))) return Optional.empty();
+            identity = session.getAttribute(USER_ID);
+        }
         catch (IllegalStateException expired) { return Optional.empty(); }
         if (!(identity instanceof Long id)) return Optional.empty();
         Optional<User> user = users.findById(id);
@@ -78,7 +83,11 @@ public final class AuthSession {
     void logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if (session != null) {
-            try { session.invalidate(); }
+            try {
+                session.setAttribute(LOGGED_OUT_KEY, Boolean.TRUE);
+                session.removeAttribute(USER_ID);
+                session.invalidate();
+            }
             catch (IllegalStateException expired) { /* already logged out */ }
         }
     }

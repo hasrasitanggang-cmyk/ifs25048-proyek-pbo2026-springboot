@@ -55,8 +55,9 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         }
 
         Button logout = new Button("Sign out", event -> {
+            UI ui = UI.getCurrent();
             authSession.logout();
-            UI.getCurrent().navigate(LoginView.class);
+            ui.getPage().setLocation("login");
         });
         logout.addClassName("ge-logout-button");
         logout.addThemeVariants(ButtonVariant.LUMO_TERTIARY);

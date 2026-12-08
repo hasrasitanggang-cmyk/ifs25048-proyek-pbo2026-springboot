@@ -72,3 +72,8 @@ uploads/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Local database migration backups
+*.dump
+*.backup
+*.sql.gz
