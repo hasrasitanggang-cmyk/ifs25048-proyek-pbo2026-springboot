@@ -42,10 +42,7 @@ public class PackingView extends VerticalLayout implements BeforeEnterObserver {
     }
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        SharedViewUi.enterWorkspace(event, auth, () -> {
-            
-            loadTrips();
-        });
+        SharedViewUi.enterWorkspace(event, auth, this::loadTrips);
     }
     private void loadTrips(){
         try{
