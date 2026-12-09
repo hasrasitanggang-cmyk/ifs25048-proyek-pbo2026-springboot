@@ -25,9 +25,9 @@ import java.util.Locale;
 public class TravelCalendarView extends VerticalLayout implements BeforeEnterObserver {
     private static final ZoneId ZONE = ZoneId.of("Asia/Jakarta");
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM uuuu", Locale.forLanguageTag("id-ID"));
-    private transient final AuthSession auth;
-    private transient final TripUseCase trips;
-    private transient final TripPresenter presenter;
+    private final transient AuthSession auth;
+    private final transient TripUseCase trips;
+    private final transient TripPresenter presenter;
     private final Div calendar = new Div();
     private final Div agenda = new Div();
     private final Div next = new Div();

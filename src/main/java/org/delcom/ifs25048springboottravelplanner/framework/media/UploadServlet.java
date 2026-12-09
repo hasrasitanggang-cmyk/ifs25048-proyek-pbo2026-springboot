@@ -11,8 +11,8 @@ import java.util.regex.Pattern;
 /** Private image delivery. No directory listing or direct disk path access. */
 public final class UploadServlet extends HttpServlet {
     private static final Pattern TRIP_PATH = Pattern.compile("/trips/([1-9]\\d{0,18})");
-    private transient final AuthSession auth;
-    private transient final ImageManager images;
+    private final transient AuthSession auth;
+    private final transient ImageManager images;
 
     public UploadServlet(AuthSession auth, ImageManager images) {
         this.auth = auth;

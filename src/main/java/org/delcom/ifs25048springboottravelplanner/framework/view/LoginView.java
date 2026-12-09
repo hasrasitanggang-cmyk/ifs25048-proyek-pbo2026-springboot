@@ -27,7 +27,7 @@ import org.delcom.ifs25048springboottravelplanner.framework.auth.AuthSession;
 @PageTitle("Sign in | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class LoginView extends VerticalLayout implements BeforeEnterObserver {
-    private transient final AuthSession authSession;
+    private final transient AuthSession authSession;
     private final TextField username = new TextField("Username");
     private final PasswordField password = new PasswordField("Password");
     private final Button signIn = new Button("Sign in to your studio");

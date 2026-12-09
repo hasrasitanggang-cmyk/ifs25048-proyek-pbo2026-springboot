@@ -21,8 +21,8 @@ import java.util.Locale;
 @PageTitle("User directory | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class UsersView extends VerticalLayout implements BeforeEnterObserver {
-    private transient final AuthSession auth;
-    private transient final UserUseCase users;
+    private final transient AuthSession auth;
+    private final transient UserUseCase users;
     private final TextField search = new TextField("Search users");
     private final Grid<User> grid = new Grid<>();
     private final Span count = new Span();

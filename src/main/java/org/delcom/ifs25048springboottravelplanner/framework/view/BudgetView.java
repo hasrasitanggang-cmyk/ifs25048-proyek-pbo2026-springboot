@@ -20,9 +20,9 @@ import java.util.List;
 @PageTitle("Budget studio | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class BudgetView extends VerticalLayout implements BeforeEnterObserver {
-    private transient final AuthSession auth;
-    private transient final TripUseCase trips;
-    private transient final TripPresenter presenter;
+    private final transient AuthSession auth;
+    private final transient TripUseCase trips;
+    private final transient TripPresenter presenter;
     private final Div stats = new Div();
     private final Div chart = new Div();
     private final Grid<Trip> table = new Grid<>(Trip.class, false);

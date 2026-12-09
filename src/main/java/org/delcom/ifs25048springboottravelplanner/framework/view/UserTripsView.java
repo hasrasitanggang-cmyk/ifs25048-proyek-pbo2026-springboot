@@ -25,10 +25,10 @@ import java.util.Objects;
 @PageTitle("User journeys | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class UserTripsView extends VerticalLayout implements HasUrlParameter<Long> {
-    private transient final AuthSession auth;
-    private transient final UserUseCase users;
-    private transient final TripUseCase trips;
-    private transient final TripPresenter presenter;
+    private final transient AuthSession auth;
+    private final transient UserUseCase users;
+    private final transient TripUseCase trips;
+    private final transient TripPresenter presenter;
     private final H2 title = new H2("User journeys");
     private final Span count = new Span();
     private final TextField search = new TextField("Search destination");

@@ -29,10 +29,10 @@ import java.util.concurrent.Executor;
 @PageTitle("Your journeys | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class TripView extends VerticalLayout implements BeforeEnterObserver {
-    private transient final AuthSession auth;
-    private transient final TripUseCase trips;
-    private transient final TripPresenter presenter;
-    private transient final org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images;
+    private final transient AuthSession auth;
+    private final transient TripUseCase trips;
+    private final transient TripPresenter presenter;
+    private final transient org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images;
     private final Div stats = new Div();
     private final Div countdown = new Div();
     private final Div content = new Div();
