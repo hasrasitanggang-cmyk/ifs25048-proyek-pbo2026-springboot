@@ -152,7 +152,7 @@ pipeline {
             }
             steps {
                 timeout(time: 20, unit: 'MINUTES') {
-                    withCredentials([string(credentialsId: 'green-explorer-deploy-token', variable: 'DEPLOY_TOKEN')]) {
+                    withCredentials([string(credentialsId: 'green-explorer-final-deploy-token', variable: 'DEPLOY_TOKEN')]) {
                         script {
                             sh '''
                                 set +x
