@@ -27,7 +27,7 @@ public class PackingView extends VerticalLayout implements BeforeEnterObserver {
     private final ComboBox<Trip> selector=new ComboBox<>("Choose a journey");
     private final Div panel=new Div();
     private final transient TripPresenter presenter;
-    private boolean ready;
+    
     public PackingView(AuthSession auth,TripUseCase trips,PackingUseCase packing,TripPresenter presenter){
         this.auth=auth;this.trips=trips;this.packing=packing;this.presenter=presenter;
         SharedViewUi.prepareWorkspace(this);
@@ -35,7 +35,7 @@ public class PackingView extends VerticalLayout implements BeforeEnterObserver {
                 "Pack light. Travel ready.",
                 "Check off your essentials. Progress is saved automatically for each journey.");
         selector.setWidthFull();selector.setItemLabelGenerator(t->t.destination()+" / "+presenter.formatDateRange(t));
-        selector.addValueChangeListener(e->{if(ready)render();});
+        selector.addValueChangeListener(e -> { if (e.isFromClient()) render(); });
         Button refresh=new Button("Refresh",e->loadTrips());
         Div controls=new Div(selector,refresh);controls.addClassName("ge-budget-controls");
         panel.addClassName("ge-admin-panel");add(hero,controls,panel);
@@ -43,7 +43,7 @@ public class PackingView extends VerticalLayout implements BeforeEnterObserver {
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         SharedViewUi.enterWorkspace(event, auth, () -> {
-            ready = true;
+            
             loadTrips();
         });
     }
@@ -51,10 +51,10 @@ public class PackingView extends VerticalLayout implements BeforeEnterObserver {
         try{
             Long selected=selector.getValue()==null?null:selector.getValue().id();
             List<Trip> own=trips.list(auth.requireUserId(),"",TravelStyleFilter.ALL,TripSortOption.NEWEST_FIRST);
-            ready=false;selector.setItems(own);selector.clear();
+            selector.setItems(own);selector.clear();
             if(!own.isEmpty())selector.setValue(own.stream().filter(t->Objects.equals(t.id(),selected)).findFirst().orElse(own.get(0)));
-            ready=true;render();
-        }catch(DomainException e){ready=true;panel.removeAll();panel.add(new Paragraph("Unable to load journeys."));Notification.show(e.getMessage());}
+            render();
+        }catch(DomainException e){panel.removeAll();panel.add(new Paragraph("Unable to load journeys."));Notification.show(e.getMessage());}
     }
     private void render(){
         panel.removeAll();Trip trip=selector.getValue();
