@@ -13,7 +13,28 @@ import java.io.IOException;
 public final class ImageUploadDialog extends Dialog {
     @FunctionalInterface public interface SaveImage { void save(String name,byte[] data) throws DomainException; }
     @FunctionalInterface public interface RemoveImage { void remove() throws DomainException; }
-    private record Pending(String name,byte[] data) {}
+    private record Pending(String name, byte[] data) {
+
+        @Override
+        public boolean equals(Object obj) {
+            return obj instanceof Pending other
+                    && java.util.Objects.equals(name, other.name)
+                    && java.util.Arrays.equals(data, other.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * java.util.Objects.hashCode(name)
+                    + java.util.Arrays.hashCode(data);
+        }
+
+        @Override
+        public String toString() {
+            return "Pending[name=" + name
+                    + ", dataHash=" + java.util.Arrays.hashCode(data)
+                    + "]";
+        }
+    }
     private transient Pending pending;
     public ImageUploadDialog(String title, boolean hasImage, SaveImage action, RemoveImage remove, Runnable refreshed) {
         setHeaderTitle(title); setWidth("min(540px, 94vw)"); setCloseOnOutsideClick(false);

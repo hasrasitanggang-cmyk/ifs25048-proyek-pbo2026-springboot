@@ -2,11 +2,8 @@ package org.delcom.ifs25048springboottravelplanner.framework.view;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.progressbar.ProgressBar;
@@ -35,66 +32,29 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
 
     public LoginView(AuthSession authSession) {
         this.authSession = authSession;
-        addClassName("ge-auth-page");
-        setSizeFull();
-        setPadding(false);
-        setSpacing(false);
+        SharedViewUi.prepareAuthPage(this);
 
         Div visual = buildVisual();
         VerticalLayout panel = buildForm();
-        HorizontalLayout shell = new HorizontalLayout(visual, panel);
-        shell.addClassName("ge-auth-shell");
-        shell.setSizeFull();
-        shell.setPadding(false);
-        shell.setSpacing(false);
-        shell.setAlignItems(Alignment.STRETCH);
-        add(shell);
+        add(SharedViewUi.authShell(visual, panel));
     }
 
     private Div buildVisual() {
-        Div visual = new Div();
-        visual.addClassName("ge-auth-visual");
-        Div content = new Div();
-        content.addClassName("ge-auth-visual-content");
-        Span brand = new Span("GREEN EXPLORER");
-        brand.addClassName("ge-auth-brand");
-        Span eyebrow = new Span("YOUR PERSONAL TRAVEL STUDIO");
-        eyebrow.addClassName("ge-auth-eyebrow");
         H1 title = new H1("A little more wonder.\nA lot more meaning.");
         title.addClassName("ge-auth-hero-title");
-        Paragraph copy = new Paragraph("A thoughtful space for the journeys you dream up, shape, and remember.");
-        copy.addClassName("ge-auth-hero-copy");
         Div feature = new Div();
         feature.addClassName("ge-auth-feature");
         feature.add(new Span("01  /  PLAN WITH INTENTION"));
         feature.add(new Span("02  /  EXPLORE AT YOUR PACE"));
         feature.add(new Span("03  /  KEEP THE MEMORIES"));
-        content.add(brand, eyebrow, title, copy, feature);
-        visual.add(content);
-        return visual;
+        return SharedViewUi.authVisual("YOUR PERSONAL TRAVEL STUDIO", title,
+                "A thoughtful space for the journeys you dream up, shape, and remember.", feature);
     }
 
     private VerticalLayout buildForm() {
-        VerticalLayout panel = new VerticalLayout();
-        panel.addClassName("ge-auth-panel");
-        panel.setPadding(true);
-        panel.setSpacing(false);
-        panel.setAlignItems(Alignment.CENTER);
-        panel.setJustifyContentMode(JustifyContentMode.CENTER);
+        VerticalLayout form = SharedViewUi.authForm("440px");
 
-        VerticalLayout form = new VerticalLayout();
-        form.addClassName("ge-auth-form");
-        form.setPadding(false);
-        form.setSpacing(true);
-        form.setWidthFull();
-        form.setMaxWidth("440px");
-
-        Span eyebrow = new Span("WELCOME BACK");
-        eyebrow.addClassName("ge-form-eyebrow");
-        H2 title = new H2("Your next chapter awaits.");
-        title.addClassName("ge-form-title");
-        Paragraph description = new Paragraph("Sign in to pick up where your travel ideas left off.");
-        description.addClassName("ge-form-copy");
+        SharedViewUi.addFormHeading(form, "WELCOME BACK", "Your next chapter awaits.", "Sign in to pick up where your travel ideas left off.");
 
         AuthUi.nativeInputId(username, "login-username");
         username.setPlaceholder("e.g. sara.explorer");
@@ -104,32 +64,18 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         username.addClassName("ge-input");
 
         AuthUi.nativeInputId(password, "login-password");
-        password.setPlaceholder("Enter your password");
-        password.setRequiredIndicatorVisible(true);
-        password.setRevealButtonVisible(true);
-        password.setWidthFull();
-        password.addClassName("ge-input");
+        SharedViewUi.preparePassword(password, "Enter your password");
 
-        signIn.setId("login-submit");
-        signIn.addClassName("ge-primary-button");
-        signIn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        signIn.setWidthFull();
-        AuthUi.bindProgress(signIn, progress);
+        SharedViewUi.prepareSubmit(signIn, progress, "login-submit");
         signIn.addClickListener(event -> submitLogin());
 
-        HorizontalLayout footer = new HorizontalLayout();
-        footer.addClassName("ge-auth-footer");
-        footer.setAlignItems(Alignment.CENTER);
-        Span prompt = new Span("New to Green Explorer?");
-        RouterLink register = new RouterLink("Create an account", RegisterView.class);
-        register.addClassName("ge-text-link");
-        footer.add(prompt, register);
+        HorizontalLayout footer = SharedViewUi.authFooter("New to Green Explorer?",
+                new RouterLink("Create an account", RegisterView.class));
 
         Span privacy = new Span("Your account and travel plans stay yours.");
         privacy.addClassName("ge-privacy-note");
-        form.add(eyebrow, title, description, username, password, signIn, progress, footer, privacy);
-        panel.add(form);
-        return panel;
+        form.add(username, password, signIn, progress, footer, privacy);
+        return SharedViewUi.authPanel(form);
     }
 
     private void submitLogin() {
@@ -144,13 +90,9 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
             authSession.login(username.getValue(), password.getValue());
             UI.getCurrent().navigate(TripView.class);
         } catch (DomainException | IllegalStateException exception) {
-            String message = exception.getMessage();
-            Notification.show(message == null || message.isBlank()
-                    ? "Unable to sign in. Please check your details." : message);
+            SharedViewUi.showAuthError(exception, "Unable to sign in. Please check your details.");
         } finally {
-            AuthUi.finish(progress);
-            signIn.setEnabled(true);
-            signIn.setText("Sign in to your studio");
+            SharedViewUi.finishSubmit(signIn, progress, "Sign in to your studio");
         }
     }
 

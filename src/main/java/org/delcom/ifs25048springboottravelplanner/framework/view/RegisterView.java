@@ -2,10 +2,8 @@ package org.delcom.ifs25048springboottravelplanner.framework.view;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.progressbar.ProgressBar;
@@ -39,59 +37,24 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
     public RegisterView(AuthUseCase authUseCase, AuthSession authSession) {
         this.authUseCase = authUseCase;
         this.authSession = authSession;
-        addClassName("ge-auth-page");
-        setSizeFull();
-        setPadding(false);
-        setSpacing(false);
+        SharedViewUi.prepareAuthPage(this);
 
-        Div visual = new Div();
-        visual.addClassNames("ge-auth-visual", "ge-auth-visual-register");
-        Div content = new Div();
-        content.addClassName("ge-auth-visual-content");
-        Span brand = new Span("GREEN EXPLORER");
-        brand.addClassName("ge-auth-brand");
-        Span eyebrow = new Span("A FRESH PAGE, A NEW PLACE");
-        eyebrow.addClassName("ge-auth-eyebrow");
         H2 title = new H2("Make room for\nthe unexpected.");
         title.addClassName("ge-auth-hero-title");
-        Paragraph copy = new Paragraph("Build a travel space that feels like yours. Start with one idea and let the journey take shape.");
-        copy.addClassName("ge-auth-hero-copy");
         Span note = new Span("GOOD TRIPS BEGIN WITH A SINGLE STEP.");
         note.addClassName("ge-auth-side-note");
-        content.add(brand, eyebrow, title, copy, note);
-        visual.add(content);
+        Div visual = SharedViewUi.authVisual("A FRESH PAGE, A NEW PLACE", title,
+                "Build a travel space that feels like yours. Start with one idea and let the journey take shape.", note);
+        visual.addClassName("ge-auth-visual-register");
 
         VerticalLayout panel = buildForm();
-        HorizontalLayout shell = new HorizontalLayout(visual, panel);
-        shell.addClassName("ge-auth-shell");
-        shell.setSizeFull();
-        shell.setPadding(false);
-        shell.setSpacing(false);
-        shell.setAlignItems(Alignment.STRETCH);
-        add(shell);
+        add(SharedViewUi.authShell(visual, panel));
     }
 
     private VerticalLayout buildForm() {
-        VerticalLayout panel = new VerticalLayout();
-        panel.addClassName("ge-auth-panel");
-        panel.setPadding(true);
-        panel.setSpacing(false);
-        panel.setAlignItems(Alignment.CENTER);
-        panel.setJustifyContentMode(JustifyContentMode.CENTER);
+        VerticalLayout form = SharedViewUi.authForm("460px");
 
-        VerticalLayout form = new VerticalLayout();
-        form.addClassName("ge-auth-form");
-        form.setPadding(false);
-        form.setSpacing(true);
-        form.setWidthFull();
-        form.setMaxWidth("460px");
-
-        Span eyebrow = new Span("JOIN THE EXPLORERS");
-        eyebrow.addClassName("ge-form-eyebrow");
-        H2 title = new H2("Create your account.");
-        title.addClassName("ge-form-title");
-        Paragraph copy = new Paragraph("A personal home for your travel plans, ideas, and next adventures.");
-        copy.addClassName("ge-form-copy");
+        SharedViewUi.addFormHeading(form, "JOIN THE EXPLORERS", "Create your account.", "A personal home for your travel plans, ideas, and next adventures.");
 
         fullName.setId("register-full-name");
         fullName.setPlaceholder("Your name");
@@ -109,39 +72,21 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
         username.addClassName("ge-input");
 
         password.setId("register-password");
-        password.setPlaceholder("At least 8 characters");
-        password.setRevealButtonVisible(true);
-        password.setRequiredIndicatorVisible(true);
-        password.setWidthFull();
-        password.addClassName("ge-input");
+        SharedViewUi.preparePassword(password, "At least 8 characters");
 
         confirmPassword.setId("register-confirm-password");
-        confirmPassword.setPlaceholder("Enter the password again");
-        confirmPassword.setRevealButtonVisible(true);
-        confirmPassword.setRequiredIndicatorVisible(true);
-        confirmPassword.setWidthFull();
-        confirmPassword.addClassName("ge-input");
+        SharedViewUi.preparePassword(confirmPassword, "Enter the password again");
 
-        createAccount.setId("register-submit");
-        createAccount.addClassName("ge-primary-button");
-        createAccount.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        createAccount.setWidthFull();
-        AuthUi.bindProgress(createAccount, progress);
+        SharedViewUi.prepareSubmit(createAccount, progress, "register-submit");
         createAccount.addClickListener(event -> submitRegistration());
 
-        HorizontalLayout footer = new HorizontalLayout();
-        footer.addClassName("ge-auth-footer");
-        footer.setAlignItems(Alignment.CENTER);
-        Span prompt = new Span("Already have an account?");
-        RouterLink login = new RouterLink("Sign in", LoginView.class);
-        login.addClassName("ge-text-link");
-        footer.add(prompt, login);
+        HorizontalLayout footer = SharedViewUi.authFooter("Already have an account?",
+                new RouterLink("Sign in", LoginView.class));
 
         Span privacy = new Span("Your account details are private and protected.");
         privacy.addClassName("ge-privacy-note");
-        form.add(eyebrow, title, copy, fullName, username, password, confirmPassword, createAccount, progress, footer, privacy);
-        panel.add(form);
-        return panel;
+        form.add(fullName, username, password, confirmPassword, createAccount, progress, footer, privacy);
+        return SharedViewUi.authPanel(form);
     }
 
     private void submitRegistration() {
@@ -165,13 +110,9 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
             Notification.show("Welcome to Green Explorer. Your account is ready!");
             UI.getCurrent().navigate(TripView.class);
         } catch (DomainException | IllegalStateException exception) {
-            String message = exception.getMessage();
-            Notification.show(message == null || message.isBlank()
-                    ? "We couldn't create your account. Please try again." : message);
+            SharedViewUi.showAuthError(exception, "We couldn't create your account. Please try again.");
         } finally {
-            AuthUi.finish(progress);
-            createAccount.setEnabled(true);
-            createAccount.setText("Create my account");
+            SharedViewUi.finishSubmit(createAccount, progress, "Create my account");
         }
     }
 

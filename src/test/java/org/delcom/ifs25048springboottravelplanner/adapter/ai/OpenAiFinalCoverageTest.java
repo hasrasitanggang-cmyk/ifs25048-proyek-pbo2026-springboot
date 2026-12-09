@@ -65,7 +65,7 @@ class OpenAiFinalCoverageTest {
             assertTrue(assertThrows(AiGenerationException.class,()->s.generateTrip(PROMPT)).getMessage().contains("Configure OPENAI"));
     }
     @Test void rejectsUnsafeUris() {
-        for(String url: List.of("http://localhost/v1","https:/v1","https://user@example.invalid/v1",
+        for(String url: List.of("///","http://localhost/v1","https:/v1","https://user@example.invalid/v1",
                 "https://example.invalid/v1?q=1","https://example.invalid/v1#fragment","https://bad host/v1")) {
             var s=service(url,"test-key","test-model",true);
             assertTrue(assertThrows(AiGenerationException.class,()->s.generateTrip(PROMPT)).getMessage().contains("valid HTTPS"),url);

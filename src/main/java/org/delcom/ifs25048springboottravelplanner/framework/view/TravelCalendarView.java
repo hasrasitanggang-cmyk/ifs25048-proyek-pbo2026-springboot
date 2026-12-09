@@ -39,10 +39,10 @@ public class TravelCalendarView extends VerticalLayout implements BeforeEnterObs
 
     public TravelCalendarView(AuthSession auth, TripUseCase trips, TripPresenter presenter) {
         this.auth = auth; this.trips = trips; this.presenter = presenter;
-        addClassName("ge-trip-page"); setWidthFull(); setPadding(false); setSpacing(false);
-        Div hero = new Div(); hero.addClassName("ge-admin-hero");
-        Span eyebrow = new Span("YOUR WORKSPACE / TRAVEL CALENDAR"); eyebrow.addClassName("ge-hero-eyebrow");
-        hero.add(eyebrow, new H2("Make time for adventure."), new Paragraph("Plan ahead, select a date, and discover your daily agenda."));
+        SharedViewUi.prepareWorkspace(this);
+        Div hero = SharedViewUi.workspaceHero("YOUR WORKSPACE / TRAVEL CALENDAR",
+                "Make time for adventure.",
+                "Plan ahead, select a date, and discover your daily agenda.");
         next.addClassName("ge-calendar-next");
         Button previous = new Button("Previous", e -> move(-1));
         Button following = new Button("Next", e -> move(1));
@@ -57,11 +57,12 @@ public class TravelCalendarView extends VerticalLayout implements BeforeEnterObs
         Div split = new Div(panel, agenda); split.addClassName("ge-calendar-split");
         add(hero, next, split);
     }
-    @Override public void beforeEnter(BeforeEnterEvent event) {
-        try {
-            if (auth.currentUser().isEmpty()) {event.forwardTo(LoginView.class); return;}
-            ready = true; refresh();
-        } catch (DomainException e) {event.forwardTo(LoginView.class);}
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        SharedViewUi.enterWorkspace(event, auth, () -> {
+            ready = true;
+            refresh();
+        });
     }
     private void move(int direction) {
         month = month.plusMonths(direction); selected = month.atDay(1); refresh();

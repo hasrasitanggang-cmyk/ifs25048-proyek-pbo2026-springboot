@@ -32,10 +32,10 @@ public class BudgetView extends VerticalLayout implements BeforeEnterObserver {
 
     public BudgetView(AuthSession auth, TripUseCase trips, TripPresenter presenter) {
         this.auth = auth; this.trips = trips; this.presenter = presenter;
-        addClassName("ge-trip-page"); setWidthFull(); setPadding(false); setSpacing(false);
-        Div hero = new Div(); hero.addClassName("ge-admin-hero");
-        Span eyebrow = new Span("YOUR WORKSPACE / BUDGET STUDIO"); eyebrow.addClassName("ge-hero-eyebrow");
-        hero.add(eyebrow, new H2("Make every rupiah count."), new Paragraph("Explore your estimated travel budgets. These are planning estimates, not actual expenses or live prices."));
+        SharedViewUi.prepareWorkspace(this);
+        Div hero = SharedViewUi.workspaceHero("YOUR WORKSPACE / BUDGET STUDIO",
+                "Make every rupiah count.",
+                "Explore your estimated travel budgets. These are planning estimates, not actual expenses or live prices.");
         filter.setItems(TravelStyleFilter.values()); filter.setItemLabelGenerator(TravelStyleFilter::getLabel);
         filter.setValue(TravelStyleFilter.ALL); filter.setWidthFull();
         filter.addValueChangeListener(e -> refresh());
@@ -53,11 +53,12 @@ public class BudgetView extends VerticalLayout implements BeforeEnterObserver {
         Div detail = new Div(new H3("Budget by journey"), count, table); detail.addClassName("ge-admin-panel");
         add(hero, controls, stats, chart, detail);
     }
-    @Override public void beforeEnter(BeforeEnterEvent event) {
-        try {
-            if (auth.currentUser().isEmpty()) {event.forwardTo(LoginView.class); return;}
-            ready = true; refresh();
-        } catch (DomainException e) {event.forwardTo(LoginView.class);}
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        SharedViewUi.enterWorkspace(event, auth, () -> {
+            ready = true;
+            refresh();
+        });
     }
     private void refresh() {
         if (!ready) return;

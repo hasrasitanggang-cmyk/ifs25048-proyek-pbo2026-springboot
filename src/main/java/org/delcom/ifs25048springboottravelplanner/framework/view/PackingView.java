@@ -30,19 +30,22 @@ public class PackingView extends VerticalLayout implements BeforeEnterObserver {
     private boolean ready;
     public PackingView(AuthSession auth,TripUseCase trips,PackingUseCase packing,TripPresenter presenter){
         this.auth=auth;this.trips=trips;this.packing=packing;this.presenter=presenter;
-        addClassName("ge-trip-page");setWidthFull();setPadding(false);setSpacing(false);
-        Div hero=new Div();hero.addClassName("ge-admin-hero");
-        Span eyebrow=new Span("YOUR WORKSPACE / PACKING CHECKLIST");eyebrow.addClassName("ge-hero-eyebrow");
-        hero.add(eyebrow,new H2("Pack light. Travel ready."),new Paragraph("Check off your essentials. Progress is saved automatically for each journey."));
+        SharedViewUi.prepareWorkspace(this);
+        Div hero = SharedViewUi.workspaceHero("YOUR WORKSPACE / PACKING CHECKLIST",
+                "Pack light. Travel ready.",
+                "Check off your essentials. Progress is saved automatically for each journey.");
         selector.setWidthFull();selector.setItemLabelGenerator(t->t.destination()+" / "+presenter.formatDateRange(t));
         selector.addValueChangeListener(e->{if(ready)render();});
         Button refresh=new Button("Refresh",e->loadTrips());
         Div controls=new Div(selector,refresh);controls.addClassName("ge-budget-controls");
         panel.addClassName("ge-admin-panel");add(hero,controls,panel);
     }
-    @Override public void beforeEnter(BeforeEnterEvent event){
-        try{if(auth.currentUser().isEmpty()){event.forwardTo(LoginView.class);return;}ready=true;loadTrips();}
-        catch(DomainException e){event.forwardTo(LoginView.class);}
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        SharedViewUi.enterWorkspace(event, auth, () -> {
+            ready = true;
+            loadTrips();
+        });
     }
     private void loadTrips(){
         try{

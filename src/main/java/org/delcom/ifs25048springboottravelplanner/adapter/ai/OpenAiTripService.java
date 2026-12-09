@@ -109,7 +109,12 @@ public final class OpenAiTripService implements ITripAiService {
         if (missing(endpoint) || missing(key) || missing(model))
             throw new AiGenerationException("Configure OPENAI_ENDPOINT, OPENAI_KEY and OPENAI_MODEL first.");
         try {
-            String url = endpoint.trim().replaceAll("/+$", "");
+            String url = endpoint.trim();
+            int end = url.length();
+            while (end > 0 && url.charAt(end - 1) == '/') {
+                end--;
+            }
+            url = url.substring(0, end);
             if (!url.endsWith("/chat/completions")) url += "/chat/completions";
             URI uri = URI.create(url);
             boolean local = allowLocalHttp && "http".equalsIgnoreCase(uri.getScheme())
