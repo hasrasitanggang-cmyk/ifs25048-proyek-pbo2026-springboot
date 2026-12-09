@@ -6,11 +6,7 @@ import com.vaadin.flow.component.progressbar.ProgressBar;
 
 /** Browser-only feedback; authentication itself remains server-side. */
 final class AuthUi {
-    private AuthUi() {}
-
-    static void nativeInputId(Component field, String id) {
-        field.setId(id + "-field");
-        field.addAttachListener(event -> field.getElement().executeJs("""
+    private static final String NATIVE_INPUT_ID_SCRIPT = """
             const host = this;
             const assign = () => {
                 const input = host.querySelector('input[slot="input"]') || host.inputElement;
@@ -28,7 +24,21 @@ final class AuthUi {
                 };
                 findInput();
             });
-            """, id));
+            """;
+
+    private static final String PROGRESS_SCRIPT = """
+            if (this.__geProgressListener) this.removeEventListener('click', this.__geProgressListener, true);
+            this.__geProgressListener = () => {
+                if (!this.disabled) $0.style.display = 'block';
+            };
+            this.addEventListener('click', this.__geProgressListener, true);
+            """;
+
+    private AuthUi() {}
+
+    static void nativeInputId(Component field, String id) {
+        field.setId(id + "-field");
+        field.addAttachListener(event -> field.getElement().executeJs(NATIVE_INPUT_ID_SCRIPT, id));
     }
 
     static ProgressBar progress(String id, String label) {
@@ -42,13 +52,7 @@ final class AuthUi {
     }
 
     static void bindProgress(Button submit, ProgressBar bar) {
-        submit.addAttachListener(event -> submit.getElement().executeJs("""
-            if (this.__geProgressListener) this.removeEventListener('click', this.__geProgressListener, true);
-            this.__geProgressListener = () => {
-                if (!this.disabled) $0.style.display = 'block';
-            };
-            this.addEventListener('click', this.__geProgressListener, true);
-            """, bar.getElement()));
+        submit.addAttachListener(event -> submit.getElement().executeJs(PROGRESS_SCRIPT, bar.getElement()));
     }
 
     static void finish(ProgressBar bar) {

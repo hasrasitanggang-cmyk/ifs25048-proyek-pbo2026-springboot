@@ -42,6 +42,9 @@ pipeline {
                     mkdir -p "$MAVEN_LOCAL_REPO"
                     ./mvnw -B clean verify -Pproduction -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
                     test -s target/site/jacoco/jacoco.xml
+                    # Provide the scanner with the actual resolved Maven classpaths.
+                    ./mvnw -B -Pproduction -Dmaven.repo.local="$MAVEN_LOCAL_REPO" org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=compile -DincludeTypes=jar -DprependGroupId=true -DoutputDirectory="$PWD/target/sonar-libs/main"
+                    ./mvnw -B -Pproduction -Dmaven.repo.local="$MAVEN_LOCAL_REPO" org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=test -DincludeTypes=jar -DprependGroupId=true -DoutputDirectory="$PWD/target/sonar-libs/test"
                 '''
             }
             post {

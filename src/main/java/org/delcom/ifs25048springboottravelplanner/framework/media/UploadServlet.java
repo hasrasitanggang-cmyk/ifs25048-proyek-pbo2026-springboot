@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 /** Private image delivery. No directory listing or direct disk path access. */
 public final class UploadServlet extends HttpServlet {
-    private static final Pattern TRIP_PATH = Pattern.compile("/trips/([1-9][0-9]{0,18})");
+    private static final Pattern TRIP_PATH = Pattern.compile("/trips/([1-9]\\d{0,18})");
     private final AuthSession auth;
     private final ImageManager images;
 
@@ -54,7 +54,7 @@ public final class UploadServlet extends HttpServlet {
             response.setContentType(content.type());
             response.setContentLength(content.bytes().length);
             response.getOutputStream().write(content.bytes());
-        } catch (DomainException | NumberFormatException ex) {
+        } catch (DomainException | NumberFormatException _) {
             // Do not disclose whether another user's image exists.
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
         }

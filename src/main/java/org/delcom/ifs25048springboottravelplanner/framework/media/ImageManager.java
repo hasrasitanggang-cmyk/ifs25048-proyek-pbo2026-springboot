@@ -5,6 +5,8 @@ import org.delcom.ifs25048springboottravelplanner.domain.entity.Trip;
 import org.delcom.ifs25048springboottravelplanner.domain.exception.DomainException;
 import org.delcom.ifs25048springboottravelplanner.usecase.TripUseCase;
 import org.delcom.ifs25048springboottravelplanner.usecase.UserUseCase;
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.logging.Logger;
 
 /** Coordinates storage with the ownership-checked use cases. Image URLs are served only after a session and ownership check. */
@@ -49,7 +51,25 @@ public final class ImageManager {
         var old = users.getProfile(actor);
         users.updateProfile(actor,old.fullName(),null); cleanup(old.photoPath());
     }
-    public record ImageContent(String type, byte[] bytes) { }
+    public record ImageContent(String type, byte[] bytes) {
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof ImageContent image
+                    && Objects.equals(type, image.type)
+                    && Arrays.equals(bytes, image.bytes);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Objects.hashCode(type) + Arrays.hashCode(bytes);
+        }
+
+        @Override
+        public String toString() {
+            // Keep the diagnostic string compact without exposing raw image bytes.
+            return "ImageContent[type=" + type + ", bytesHash=" + Arrays.hashCode(bytes) + "]";
+        }
+    }
 
     public ImageContent coverContent(Long actor, Long id) throws DomainException {
         return content(trips.find(actor, id).coverPath());
