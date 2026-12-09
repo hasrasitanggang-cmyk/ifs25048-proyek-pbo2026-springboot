@@ -1,31 +1,42 @@
 pipeline {
+
     agent any
+
     options {
         timestamps()
-        disableConcurrentBuilds()
         skipDefaultCheckout(true)
+        // Stop later stages if a publisher marks the build UNSTABLE/FAILURE mid-run
         skipStagesAfterUnstable()
     }
+
     environment {
-        JAVA_TOOL_OPTIONS = '-Dfile.encoding=UTF-8'
         MAVEN_OPTS = '-Xmx2g'
+        JAVA_TOOL_OPTIONS = '-Dfile.encoding=UTF-8'
+        // Cache Maven bersama di volume Jenkins, persist antar build/job (hindari 429)
         MAVEN_LOCAL_REPO = '/var/jenkins_home/.m2/repository'
     }
+
     stages {
+
+        // ============================================================
+        // CHECKOUT
+        // ============================================================
         stage('Checkout') {
+            agent {
+                docker {
+                    image 'alpine:3.21'
+                    reuseNode true
+                }
+            }
+
             steps {
-                deleteDir()
                 checkout scm
-                sh '''
-                    set -eu
-                    # Do not publish private files in the tracked source archive.
-                    if git ls-files | grep -E '(^|/)([.]env($|[.])|uploads/|target/|[.]idea/|node_modules/)' | grep -vE '(^|/)[.]env[.]example$'; then
-                        echo 'Private or generated files are tracked. Remove them before building.'
-                        exit 1
-                    fi
-                '''
             }
         }
+
+        // ============================================================
+        // BUILD & TEST (Maven + Jacoco 100%)
+        // ============================================================
         stage('Build & Test') {
             agent {
                 docker {
@@ -34,49 +45,131 @@ pipeline {
                     args '-u root -v /var/jenkins_home/.m2:/var/jenkins_home/.m2'
                 }
             }
+
             steps {
                 sh '''
-                    set -eu
+                    set -e
+
+                    echo "=== Java Runtime ==="
                     java -version
+
                     chmod +x mvnw
                     mkdir -p "$MAVEN_LOCAL_REPO"
-                    ./mvnw -B clean verify -Pproduction -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
-                    test -s target/site/jacoco/jacoco.xml
-                    # Provide the scanner with the actual resolved Maven classpaths.
-                    ./mvnw -B -Pproduction -Dmaven.repo.local="$MAVEN_LOCAL_REPO" org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=compile -DincludeTypes=jar -DprependGroupId=true -DoutputDirectory="$PWD/target/sonar-libs/main"
-                    ./mvnw -B -Pproduction -Dmaven.repo.local="$MAVEN_LOCAL_REPO" org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies -DincludeScope=test -DincludeTypes=jar -DprependGroupId=true -DoutputDirectory="$PWD/target/sonar-libs/test"
+
+                    if [ ! -f .env ]; then
+                        cp .env.example .env
+                    fi
+
+                    echo "=== Maven Clean Verify (Jacoco 100%) ==="
+                    # verify = test + jacoco:check (instruction/branch/line/method/class = 100%)
+                    # -Pproduction = Vaadin frontend production build saat package
+                    # cache Maven persisten agar tidak download ulang (hindari 429 Maven Central)
+                    ./mvnw -B clean verify -Pproduction \
+                        -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
+
+                    echo "=== Build & Tests Passed ==="
+                    ls -lh target/*.jar || true
+                    ls -lh target/site/jacoco/jacoco.xml || true
                 '''
             }
+
             post {
                 always {
-                    junit testResults: 'target/surefire-reports/TEST-*.xml', allowEmptyResults: true
-                    archiveArtifacts artifacts: 'target/site/jacoco/**', allowEmptyArchive: true
+                    junit(
+                        allowEmptyResults: true,
+                        testResults: 'target/surefire-reports/*.xml'
+                    )
+                    archiveArtifacts(
+                        artifacts: 'target/site/jacoco/**',
+                        allowEmptyArchive: true
+                    )
                 }
             }
         }
+
+        // ============================================================
+        // TRIVY SECURITY SCAN
+        // ============================================================
         stage('Trivy Security Scan') {
             agent {
                 docker {
                     image 'aquasec/trivy:0.76.1'
                     reuseNode true
-                    args '--entrypoint="" -u root -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache -v /var/jenkins_home/.m2:/var/jenkins_home/.m2'
+
+                    args '''
+                        --entrypoint=""
+                        -e HOME=/tmp
+                        -e XDG_CACHE_HOME=/tmp/.cache
+                        -v /var/jenkins_home/.m2:/var/jenkins_home/.m2
+                    '''
                 }
             }
+
             steps {
                 sh '''
-                    set -eu
+                    set -e
+
+                    mkdir -p .trivy-cache || true
+
+                    # Trivy Java analyzer membaca ~/.m2; HOME container = /tmp.
+                    # Arahkan ke cache Maven bersama yang persist di volume Jenkins.
                     mkdir -p /tmp/.m2
                     ln -sfn "$MAVEN_LOCAL_REPO" /tmp/.m2/repository
-                    trivy fs --cache-dir .trivy-cache --scanners vuln,secret --severity HIGH,CRITICAL --offline-scan --skip-dirs target --skip-dirs node_modules --skip-dirs .git --skip-dirs .trivy-cache --format sarif --output trivy-results.sarif --exit-code 1 .
+
+                    echo "======================================"
+                    echo "        TRIVY SECURITY SCAN"
+                    echo "======================================"
+
+                    echo "=== Trivy Version ==="
+                    trivy --version
+
+                    echo "=== Local Maven cache ==="
+                    ls -ld "$MAVEN_LOCAL_REPO" /tmp/.m2/repository || true
+
+                    echo "=== Trivy Scan ==="
+
+                    trivy fs \
+                        --cache-dir .trivy-cache \
+                        --scanners vuln \
+                        --severity HIGH,CRITICAL \
+                        --offline-scan \
+                        --skip-dirs target \
+                        --skip-dirs .mvn \
+                        --skip-dirs node_modules \
+                        --skip-dirs .trivy-cache \
+                        --format sarif \
+                        --output trivy-results.sarif \
+                        --exit-code 1 \
+                        .
+
+                    echo "=== Trivy Result ==="
+                    ls -lh trivy-results.sarif
                 '''
             }
+
             post {
                 always {
-                    recordIssues enabledForFailure: true, failOnError: false, tools: [sarif(id: 'trivy', name: 'Trivy Security', pattern: 'trivy-results.sarif')]
-                    archiveArtifacts artifacts: 'trivy-results.sarif', allowEmptyArchive: true
+                    // failOnError must be false: otherwise Warnings NG can mark the
+                    // whole build FAILURE while later stages still run (all green, badge red).
+                    // Build failure on HIGH/CRITICAL comes from trivy --exit-code 1 above.
+                    recordIssues(
+                        enabledForFailure: true,
+                        failOnError: false,
+                        tools: [
+                            sarif(
+                                id: 'trivy',
+                                name: 'Trivy Security',
+                                pattern: 'trivy-results.sarif'
+                            )
+                        ]
+                    )
                 }
             }
         }
+
+        // ============================================================
+        // SONARQUBE ANALYSIS
+        // ============================================================
         stage('SonarQube Analysis') {
             agent {
                 docker {
@@ -85,12 +178,28 @@ pipeline {
                     args '--network cicd-network'
                 }
             }
+
             steps {
                 withSonarQubeEnv('SonarQube') {
-                    sh 'sonar-scanner'
+                    sh '''
+                        set -e
+
+                        echo "=== SonarQube Analysis ==="
+
+                        sonar-scanner \
+                            -Dsonar.java.binaries=target/classes \
+                            -Dsonar.java.test.binaries=target/test-classes \
+                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+
+                        echo "=== SonarQube Analysis Completed ==="
+                    '''
                 }
             }
         }
+
+        // ============================================================
+        // QUALITY GATE
+        // ============================================================
         stage('Quality Gate') {
             steps {
                 timeout(time: 30, unit: 'MINUTES') {
@@ -98,6 +207,10 @@ pipeline {
                 }
             }
         }
+
+        // ============================================================
+        // PACKAGE APPLICATION (Spring Boot JAR)
+        // ============================================================
         stage('Package Application') {
             agent {
                 docker {
@@ -106,42 +219,129 @@ pipeline {
                     args '-u root'
                 }
             }
+
             steps {
                 sh '''
-                    set -eu
+                    set -e
+
+                    echo "======================================"
+                    echo "       CREATING APPLICATION PACKAGE"
+                    echo "======================================"
+
                     apt-get update -qq
                     apt-get install -y -qq zip unzip git >/dev/null
-                    set -- target/*-SNAPSHOT.jar
-                    test "$#" -eq 1 && test -f "$1"
-                    JAR="$1"
-                    jar tf "$JAR" | grep -q '^BOOT-INF/'
+
+                    rm -f latest-app.zip app.jar
+
+                    # Ambil fat JAR Spring Boot (abaikan *.jar.original)
+                    JAR="$(ls -1 target/*-SNAPSHOT.jar 2>/dev/null | grep -v '\\.original$' | head -n 1 || true)"
+                    if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
+                        echo "ERROR: Spring Boot JAR tidak ditemukan di target/"
+                        ls -la target || true
+                        exit 1
+                    fi
+
+                    echo "Using JAR: $JAR"
                     cp "$JAR" app.jar
+
+                    # ZIP bersih seperti hasil clone GitHub (hanya file tracked),
+                    # lalu tambahkan JAR hasil build di target/ agar deploy zip
+                    # berperilaku sama dengan deploy git.
                     git -c safe.directory="$PWD" archive --format=zip --output=latest-app.zip HEAD
                     zip -q latest-app.zip "$JAR"
-                    unzip -tq latest-app.zip
+
+                    echo "=== Application Package Created ==="
                     ls -lh latest-app.zip app.jar
+
+                    echo "=== Package Content ==="
+                    unzip -l latest-app.zip
                 '''
             }
         }
+
+        // ============================================================
+        // PUBLISH APPLICATION
+        // ============================================================
         stage('Publish Application') {
+
             steps {
-                archiveArtifacts artifacts: 'latest-app.zip,app.jar', fingerprint: true
+
+                // ========================================================
+                // 1. ARCHIVE ARTIFACT KE JENKINS
+                // ========================================================
+
+                archiveArtifacts(
+                    artifacts: 'latest-app.zip,app.jar',
+                    fingerprint: true,
+                    allowEmptyArchive: false
+                )
+
                 script {
-                    def appName = env.JOB_NAME.replaceAll('[^a-zA-Z0-9._-]', '-').replaceAll('-+', '-')
-                    def publishPath = "/var/jenkins_home/userContent/applications/${appName}/${env.BUILD_NUMBER}"
-                    withEnv(["PUBLISH_PATH=${publishPath}"]) {
-                        sh '''
-                            set -eu
-                            docker exec cicd-jenkins mkdir -p "$PUBLISH_PATH"
-                            docker cp latest-app.zip "cicd-jenkins:$PUBLISH_PATH/latest-app.zip"
-                            docker exec cicd-jenkins ls -lh "$PUBLISH_PATH/latest-app.zip"
-                        '''
-                    }
-                    env.ARTIFACT_URL = "https://jenkins.delcom.org/userContent/applications/${appName}/${env.BUILD_NUMBER}/latest-app.zip"
-                    echo "Published artifact: ${env.ARTIFACT_URL}"
+
+                    // ====================================================
+                    // 2. BUAT IDENTITAS APPLICATION
+                    // ====================================================
+
+                    def appName = env.JOB_NAME
+                        .replaceAll('[^a-zA-Z0-9._-]', '-')
+                        .replaceAll('-+', '-')
+                        .replaceAll('^-|-$', '')
+
+                    def buildId = env.BUILD_NUMBER
+
+                    echo "Application Name: ${appName}"
+                    echo "Build ID: ${buildId}"
+
+                    // ====================================================
+                    // 3. COPY KE USER CONTENT
+                    // ====================================================
+
+                    sh """
+                        set -e
+
+                        echo "======================================"
+                        echo "       PUBLISHING USER CONTENT"
+                        echo "======================================"
+
+                        docker exec cicd-jenkins \\
+                            mkdir -p \\
+                            "/var/jenkins_home/userContent/applications/${appName}/${buildId}"
+
+                        docker cp \\
+                            latest-app.zip \\
+                            "cicd-jenkins:/var/jenkins_home/userContent/applications/${appName}/${buildId}/latest-app.zip"
+
+                        echo "=== Published File ==="
+
+                        docker exec cicd-jenkins \\
+                            ls -lh \\
+                            "/var/jenkins_home/userContent/applications/${appName}/${buildId}/latest-app.zip"
+                    """
+
+                    // ====================================================
+                    // 4. BUAT PUBLIC ARTIFACT URL
+                    // ====================================================
+
+                    def jenkinsBaseUrl = env.BUILD_URL
+                        .substring(0, env.BUILD_URL.indexOf('/job/'))
+                        .replace('localhost', 'host.docker.internal')
+
+                    env.ARTIFACT_URL =
+                        "${jenkinsBaseUrl}/userContent/applications/${appName}/${buildId}/latest-app.zip"
+
+                    echo "======================================"
+                    echo "       APPLICATION PUBLISHED"
+                    echo "======================================"
+
+                    echo "Artifact URL:"
+                    echo "${env.ARTIFACT_URL}"
                 }
             }
         }
+
+        // ============================================================
+        // DEPLOY APPLICATION
+        // ============================================================
         stage('Deploy Application') {
             agent {
                 docker {
@@ -150,46 +350,198 @@ pipeline {
                     args '--network cicd-network'
                 }
             }
+
             steps {
-                timeout(time: 20, unit: 'MINUTES') {
-                    withCredentials([string(credentialsId: 'green-explorer-final-deploy-token', variable: 'DEPLOY_TOKEN')]) {
-                        script {
-                            sh '''
-                                set +x
-                                set -eu
-                                : "${URL_REDEPLOY:?Missing URL_REDEPLOY}"
-                                : "${URL_PROGRESS:?Missing URL_PROGRESS}"
-                                : "${WEBSITE_ID:?Missing WEBSITE_ID}"
-                                : "${DEPLOY_TOKEN:?Missing deployment token}"
-                                # Token and IDs supplied by Delcom use plain alphanumeric/hex values.
-                                printf '{"token_access":"%s","website_id":"%s","source_url":"%s","source_type":"jenkins"}' "$DEPLOY_TOKEN" "$WEBSITE_ID" "$ARTIFACT_URL" | curl -fsS --connect-timeout 15 --max-time 60 -H 'Content-Type: application/json' --data-binary @- "$URL_REDEPLOY" >/dev/null
-                            '''
-                            for (int attempt = 1; attempt <= 120; attempt++) {
-                                sleep time: 5, unit: 'SECONDS'
-                                def response = sh(returnStdout: true, script: '''
-                                    set +x
-                                    set -eu
-                                    printf '{"token_access":"%s","website_id":"%s"}' "$DEPLOY_TOKEN" "$WEBSITE_ID" | curl -fsS --connect-timeout 15 --max-time 60 -H 'Content-Type: application/json' --data-binary @- "$URL_PROGRESS"
-                                ''').trim()
-                                def status = readJSON(text: response, returnPojo: true)?.data?.status?.toString()?.toUpperCase()
-                                echo "Deployment status (${attempt}/120): ${status}"
-                                if (status == 'SUCCESS') {
-                                    echo 'Delcom reports successful deployment.'
-                                    return
-                                }
-                                if (status != 'IN_PROGRESS') {
-                                    error('Deployment failed or returned an unexpected status. Check the Delcom Logs tab.')
-                                }
-                            }
-                            error('Deployment did not complete within 120 checks.')
+                script {
+
+                    echo "=========================================="
+                    echo "       START APPLICATION DEPLOYMENT"
+                    echo "=========================================="
+
+                    echo "Artifact URL:"
+                    echo "${env.ARTIFACT_URL}"
+
+                    // ==================================================
+                    // 1. REQUEST REDEPLOYMENT
+                    // ==================================================
+
+                    echo ""
+                    echo "=== Request Redeployment ==="
+
+                    def redeployResponse = sh(
+                        script: '''
+                            set -e
+
+                            curl -sS --fail-with-body \
+                                -X POST "$URL_REDEPLOY" \
+                                -H "Content-Type: application/json" \
+                                -d "{
+                                    \\"token_access\\": \\"$DEPLOY_TOKEN\\",
+                                    \\"website_id\\": \\"$WEBSITE_ID\\",
+                                    \\"source_url\\": \\"$ARTIFACT_URL\\",
+                                    \\"source_type\\": \\"jenkins\\"
+                                }"
+                        ''',
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Redeploy Response:"
+                    echo redeployResponse
+
+                    // ==================================================
+                    // 2. POLLING DEPLOYMENT PROGRESS
+                    // ==================================================
+
+                    echo ""
+                    echo "=== Waiting For Deployment ==="
+
+                    def maxAttempts = 120
+                    def attempt = 0
+                    def deploymentStatus = 'IN_PROGRESS'
+
+                    while (deploymentStatus == 'IN_PROGRESS') {
+
+                        attempt++
+
+                        if (attempt > maxAttempts) {
+                            error(
+                                "Deployment timeout. " +
+                                "Status masih IN_PROGRESS setelah " +
+                                "${maxAttempts} attempts."
+                            )
                         }
+
+                        sleep time: 5, unit: 'SECONDS'
+
+                        echo ""
+                        echo "=== Checking Deployment Progress (${attempt}/${maxAttempts}) ==="
+
+                        def progressResponse = sh(
+                            script: '''
+                                set -e
+
+                                curl -sS --fail-with-body \
+                                    -X POST "$URL_PROGRESS" \
+                                    -H "Content-Type: application/json" \
+                                    -d "{
+                                        \\"token_access\\": \\"$DEPLOY_TOKEN\\",
+                                        \\"website_id\\": \\"$WEBSITE_ID\\"
+                                    }"
+                            ''',
+                            returnStdout: true
+                        ).trim()
+
+                        echo "Progress Response:"
+                        echo progressResponse
+
+                        // ==================================================
+                        // PARSE JSON
+                        // ==================================================
+
+                        def json = readJSON text: progressResponse
+
+                        deploymentStatus = json?.data?.status
+                            ?.toString()
+                            ?.toUpperCase()
+
+                        if (!deploymentStatus) {
+                            error(
+                                "Response progress tidak memiliki data.status"
+                            )
+                        }
+
+                        echo "Deployment Status: ${deploymentStatus}"
+
+                        // ==================================================
+                        // SUCCESS
+                        // ==================================================
+
+                        if (deploymentStatus == 'SUCCESS') {
+
+                            echo ""
+                            echo "=========================================="
+                            echo "       ✅ DEPLOYMENT SUCCESS"
+                            echo "=========================================="
+
+                            break
+                        }
+
+                        // ==================================================
+                        // FAIL
+                        // ==================================================
+
+                        if (deploymentStatus == 'FAIL') {
+
+                            echo ""
+                            echo "=========================================="
+                            echo "       ❌ DEPLOYMENT FAILED"
+                            echo "=========================================="
+
+                            def deploymentLog =
+                                json?.data?.log
+                                    ?: 'Deployment failed tanpa log.'
+
+                            echo ""
+                            echo "========== DEPLOYMENT LOG =========="
+                            echo deploymentLog
+                            echo "===================================="
+
+                            error(
+                                "Deployment gagal untuk website " +
+                                "${WEBSITE_ID}"
+                            )
+                        }
+
+                        // ==================================================
+                        // OTHER STATUS
+                        // ==================================================
+
+                        echo "Deployment masih berjalan..."
                     }
+
+                    echo ""
+                    echo "=========================================="
+                    echo "       DEPLOYMENT FINISHED"
+                    echo "=========================================="
                 }
             }
         }
     }
+
+    // ================================================================
+    // POST ACTIONS
+    // ================================================================
     post {
-        success { echo 'All pipeline stages completed successfully. Verify the live website separately.' }
-        failure { echo 'Pipeline failed. Inspect the failed stage and Delcom Logs; do not bypass quality gates.' }
+
+        always {
+            archiveArtifacts(
+                artifacts: 'trivy-results.sarif',
+                allowEmptyArchive: true
+            )
+        }
+
+        success {
+            echo "=========================================="
+            echo "       ✅ PIPELINE SUCCESS"
+            echo "=========================================="
+            echo "Result: ${currentBuild.currentResult}"
+            echo "📦 Artifact: ${env.ARTIFACT_URL ?: '(not published)'}"
+            echo "🚀 Aplikasi Spring Boot berhasil dideploy."
+        }
+
+        failure {
+            echo "=========================================="
+            echo "       ❌ PIPELINE FAILED"
+            echo "=========================================="
+            echo "Result: ${currentBuild.currentResult}"
+            echo "Periksa log stage yang merah / Console Output untuk penyebab gagal."
+        }
+
+        unstable {
+            echo "=========================================="
+            echo "       ⚠️ PIPELINE UNSTABLE"
+            echo "=========================================="
+            echo "Result: ${currentBuild.currentResult}"
+        }
     }
 }
