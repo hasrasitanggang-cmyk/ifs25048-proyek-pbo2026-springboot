@@ -21,12 +21,12 @@ import java.util.*;
 @PageTitle("Packing checklist | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class PackingView extends VerticalLayout implements BeforeEnterObserver {
-    private final AuthSession auth;
-    private final TripUseCase trips;
-    private final PackingUseCase packing;
+    private transient final AuthSession auth;
+    private transient final TripUseCase trips;
+    private transient final PackingUseCase packing;
     private final ComboBox<Trip> selector=new ComboBox<>("Choose a journey");
     private final Div panel=new Div();
-    private final TripPresenter presenter;
+    private transient final TripPresenter presenter;
     private boolean ready;
     public PackingView(AuthSession auth,TripUseCase trips,PackingUseCase packing,TripPresenter presenter){
         this.auth=auth;this.trips=trips;this.packing=packing;this.presenter=presenter;

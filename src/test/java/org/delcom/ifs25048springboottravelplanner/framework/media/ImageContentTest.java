@@ -2,6 +2,7 @@ package org.delcom.ifs25048springboottravelplanner.framework.media;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class ImageContentTest {
@@ -17,7 +18,8 @@ class ImageContentTest {
         assertEquals(first.hashCode(), same.hashCode());
         assertNotEquals(first, differentType);
         assertNotEquals(first, differentBytes);
-        assertNotEquals(first, null);
+        boolean matchesNull = first.equals(null);
+        assertFalse(matchesNull);
         assertEquals("ImageContent[type=image/png, bytesHash=994]", first.toString());
     }
 }

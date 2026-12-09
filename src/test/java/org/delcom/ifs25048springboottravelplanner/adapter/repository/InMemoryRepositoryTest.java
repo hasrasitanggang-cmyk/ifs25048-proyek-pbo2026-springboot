@@ -72,7 +72,8 @@ class InMemoryRepositoryTest {
         List<Trip> snapshot = repo.findAll();
         repo.save(trip(null, 1L, "Bali"));
         assertTrue(snapshot.isEmpty());
-        assertThrows(UnsupportedOperationException.class, () -> repo.findAll().clear());
+        List<Trip> immutableResult = repo.findAll();
+        assertThrows(UnsupportedOperationException.class, immutableResult::clear);
         assertTrue(new TripRepository().findAll().isEmpty());
     }
 }

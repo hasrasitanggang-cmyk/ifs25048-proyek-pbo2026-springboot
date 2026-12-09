@@ -75,8 +75,9 @@ class AppConfigTest {
 
     @Test void rejectsPlaceholderRootPasswordOnFirstStartup() throws Exception {
         try (var ctx = context("CHANGE_ME")) {
-            assertThrows(IllegalStateException.class, () -> ctx.getBean(ApplicationRunner.class)
-                    .run(new DefaultApplicationArguments(new String[0])));
+            var runner = ctx.getBean(ApplicationRunner.class);
+            var args = new DefaultApplicationArguments(new String[0]);
+            assertThrows(IllegalStateException.class, () -> runner.run(args));
             assertTrue(ctx.getBean(IUserRepository.class).findAll().isEmpty());
         }
     }

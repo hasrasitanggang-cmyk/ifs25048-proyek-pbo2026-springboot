@@ -16,7 +16,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 
 public class TripAiDialog extends Dialog {
-    private CompletableFuture<AiGeneratedTrip> pending;
+    private transient CompletableFuture<AiGeneratedTrip> pending;
     private Registration poll;
     private UI owner;
     private int previousInterval;

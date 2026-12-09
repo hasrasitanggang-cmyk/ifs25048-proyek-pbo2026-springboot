@@ -2,7 +2,6 @@ package org.delcom.ifs25048springboottravelplanner.framework.view;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.notification.Notification;
@@ -22,8 +21,8 @@ import java.util.Locale;
 @PageTitle("User directory | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class UsersView extends VerticalLayout implements BeforeEnterObserver {
-    private final AuthSession auth;
-    private final UserUseCase users;
+    private transient final AuthSession auth;
+    private transient final UserUseCase users;
     private final TextField search = new TextField("Search users");
     private final Grid<User> grid = new Grid<>();
     private final Span count = new Span();

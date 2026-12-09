@@ -16,7 +16,6 @@ import org.delcom.ifs25048springboottravelplanner.domain.exception.DomainExcepti
 import org.delcom.ifs25048springboottravelplanner.framework.auth.AuthSession;
 import org.delcom.ifs25048springboottravelplanner.usecase.*;
 import java.util.List;
-import java.util.Locale;
 
 import org.delcom.ifs25048springboottravelplanner.adapter.presenter.TripPresenter;
 import java.math.BigDecimal;
@@ -26,10 +25,10 @@ import java.util.Objects;
 @PageTitle("User journeys | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class UserTripsView extends VerticalLayout implements HasUrlParameter<Long> {
-    private final AuthSession auth;
-    private final UserUseCase users;
-    private final TripUseCase trips;
-    private final TripPresenter presenter;
+    private transient final AuthSession auth;
+    private transient final UserUseCase users;
+    private transient final TripUseCase trips;
+    private transient final TripPresenter presenter;
     private final H2 title = new H2("User journeys");
     private final Span count = new Span();
     private final TextField search = new TextField("Search destination");

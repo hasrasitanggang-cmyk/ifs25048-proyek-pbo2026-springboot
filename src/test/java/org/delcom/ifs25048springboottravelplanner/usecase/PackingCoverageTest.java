@@ -50,8 +50,10 @@ class PackingCoverageTest {
         try (var digest = mockStatic(MessageDigest.class)) {
             digest.when(() -> MessageDigest.getInstance("SHA-256"))
                     .thenThrow(new NoSuchAlgorithmException("simulated unavailable provider"));
+            Long userId = trip.userId();
+            Long tripId = trip.id();
             var error = assertThrows(IllegalStateException.class,
-                    () -> packing.load(trip.userId(), trip.id()));
+                    () -> packing.load(userId, tripId));
             assertInstanceOf(NoSuchAlgorithmException.class, error.getCause());
         }
         verifyNoInteractions(repository);

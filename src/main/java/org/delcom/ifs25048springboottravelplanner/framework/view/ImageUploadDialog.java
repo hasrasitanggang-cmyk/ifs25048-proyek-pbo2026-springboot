@@ -14,7 +14,7 @@ public final class ImageUploadDialog extends Dialog {
     @FunctionalInterface public interface SaveImage { void save(String name,byte[] data) throws DomainException; }
     @FunctionalInterface public interface RemoveImage { void remove() throws DomainException; }
     private record Pending(String name,byte[] data) {}
-    private Pending pending;
+    private transient Pending pending;
     public ImageUploadDialog(String title, boolean hasImage, SaveImage action, RemoveImage remove, Runnable refreshed) {
         setHeaderTitle(title); setWidth("min(540px, 94vw)"); setCloseOnOutsideClick(false);
         Paragraph hint = new Paragraph("Choose a JPEG or PNG image, up to 2 MB. Then select Save photo.");
@@ -32,9 +32,15 @@ public final class ImageUploadDialog extends Dialog {
             });
         };
         Upload upload = new Upload(handler); upload.setMaxFiles(1); upload.setMaxFileSize(FileStorage.MAX_BYTES);
-        upload.setAcceptedFileTypes("image/jpeg","image/png",".jpg",".jpeg",".png"); upload.setWidthFull();
+        upload.setAcceptedMimeTypes("image/jpeg", "image/png");
+        upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png");
+        upload.setWidthFull();
         upload.addFileRejectedListener(e -> {pending=null; save.setEnabled(false); status.setText(e.getErrorMessage());});
-        upload.addFailedListener(e -> {pending=null; save.setEnabled(false); status.setText("Upload failed. Try a JPEG or PNG up to 2 MB.");});
+        upload.getElement().addEventListener("upload-error", e -> {
+            pending = null;
+            save.setEnabled(false);
+            status.setText("Upload failed. Try a JPEG or PNG up to 2 MB.");
+        });
         save.addClickListener(e -> {
             if (pending == null) return;
             try { action.save(pending.name(),pending.data()); pending=null; close(); refreshed.run(); }

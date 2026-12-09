@@ -20,9 +20,9 @@ import java.util.List;
 @PageTitle("Budget studio | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class BudgetView extends VerticalLayout implements BeforeEnterObserver {
-    private final AuthSession auth;
-    private final TripUseCase trips;
-    private final TripPresenter presenter;
+    private transient final AuthSession auth;
+    private transient final TripUseCase trips;
+    private transient final TripPresenter presenter;
     private final Div stats = new Div();
     private final Div chart = new Div();
     private final Grid<Trip> table = new Grid<>(Trip.class, false);
@@ -45,7 +45,7 @@ public class BudgetView extends VerticalLayout implements BeforeEnterObserver {
         chart.addClassName("ge-admin-panel");
         table.addColumn(Trip::destination).setHeader("Destination").setSortable(true).setAutoWidth(true);
         table.addColumn(t -> presenter.formatStyle(t.style())).setHeader("Style").setAutoWidth(true);
-        table.addColumn(t -> presenter.formatDuration(t)).setHeader("Duration").setAutoWidth(true);
+        table.addColumn(presenter::formatDuration).setHeader("Duration").setAutoWidth(true);
         table.addColumn(t -> presenter.formatBudget(t.estimatedBudget())).setHeader("Estimated budget").setComparator(Trip::estimatedBudget).setAutoWidth(true);
         table.addColumn(t -> presenter.formatBudget(BudgetPresenter.dailyBudget(t))).setHeader("Average / day").setAutoWidth(true);
         table.setWidthFull(); table.setAllRowsVisible(true);

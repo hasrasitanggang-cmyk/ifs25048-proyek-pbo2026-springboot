@@ -12,8 +12,9 @@ class RootAdminBlankCoverageTest {
         var users=mock(IUserRepository.class); var auth=mock(AuthUseCase.class);
         when(users.findByUsername("admin")).thenReturn(Optional.empty());
         var runner=new AppConfig().rootAdminInitializer(auth,users, mock(org.delcom.ifs25048springboottravelplanner.usecase.TripUseCase.class), java.time.Clock.systemUTC(), " ADMIN ","   ");
-        assertTrue(assertThrows(IllegalStateException.class,()->runner.run(new DefaultApplicationArguments(new String[0])))
-            .getMessage().contains("ROOT_PASSWORD"));
+        var args = new DefaultApplicationArguments(new String[0]);
+        var error = assertThrows(IllegalStateException.class, () -> runner.run(args));
+        assertTrue(error.getMessage().contains("ROOT_PASSWORD"));
         verifyNoInteractions(auth);
     }
 }

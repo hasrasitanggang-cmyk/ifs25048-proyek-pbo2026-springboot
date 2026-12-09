@@ -25,16 +25,16 @@ import org.delcom.ifs25048springboottravelplanner.usecase.UserUseCase;
 @PageTitle("My profile | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class ProfileView extends VerticalLayout {
-    private final AuthSession authSession;
-    private final UserUseCase userUseCase;
+    private transient final AuthSession authSession;
+    private transient final UserUseCase userUseCase;
     private final TextField fullName = new TextField("Full name");
     private final TextField username = new TextField("Username");
     private final TextField role = new TextField("Account role");
     private final PasswordField currentPassword = new PasswordField("Current password");
     private final PasswordField newPassword = new PasswordField("New password");
     private final PasswordField confirmPassword = new PasswordField("Confirm new password");
-    private User loadedUser;
-    private final org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images;
+    private transient User loadedUser;
+    private transient final org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images;
     private final Div photoSlot = new Div();
 
     public ProfileView(AuthSession authSession, UserUseCase userUseCase, org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images) {

@@ -14,6 +14,8 @@ server:
   port: ${APP_PORT:${PORT:8080}}
   servlet:
     session:
+      # Single-instance deployment: live UI and service references are not restored after restart.
+      persistent: false
       timeout: 8h
       cookie:
         name: TRAVELPLANNERSESSION

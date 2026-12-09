@@ -54,9 +54,9 @@ public final class ImageManager {
     public record ImageContent(String type, byte[] bytes) {
         @Override
         public boolean equals(Object other) {
-            return other instanceof ImageContent image
-                    && Objects.equals(type, image.type)
-                    && Arrays.equals(bytes, image.bytes);
+            return other instanceof ImageContent(var otherType, var otherBytes)
+                    && Objects.equals(type, otherType)
+                    && Arrays.equals(bytes, otherBytes);
         }
 
         @Override

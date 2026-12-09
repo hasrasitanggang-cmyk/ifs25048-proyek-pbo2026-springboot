@@ -29,12 +29,10 @@ import java.util.concurrent.Executor;
 @PageTitle("Your journeys | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class TripView extends VerticalLayout implements BeforeEnterObserver {
-    private final AuthSession auth;
-    private final TripUseCase trips;
-    private final TripAiUseCase ai;
-    private final TripPresenter presenter;
-    private final Executor executor;
-    private final org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images;
+    private transient final AuthSession auth;
+    private transient final TripUseCase trips;
+    private transient final TripPresenter presenter;
+    private transient final org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images;
     private final Div stats = new Div();
     private final Div countdown = new Div();
     private final Div content = new Div();
@@ -53,7 +51,7 @@ public class TripView extends VerticalLayout implements BeforeEnterObserver {
     public TripView(AuthSession auth, TripUseCase trips, TripAiUseCase ai, TripPresenter presenter,
                     @Qualifier("applicationTaskExecutor") Executor executor,
                     org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images) {
-        this.auth = auth; this.trips = trips; this.ai = ai; this.presenter = presenter; this.executor = executor; this.images = images;
+        this.auth = auth; this.trips = trips; this.presenter = presenter; this.images = images;
         addClassName("ge-trip-page"); setWidthFull(); setPadding(false); setSpacing(false);
         Div hero = new Div(); hero.addClassName("ge-trip-hero");
         Span eyebrow = new Span("GREEN EXPLORER / YOUR TRAVEL STUDIO"); eyebrow.addClassName("ge-hero-eyebrow");

@@ -22,7 +22,7 @@ import org.delcom.ifs25048springboottravelplanner.framework.auth.AuthSession;
 
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class MainLayout extends AppLayout implements BeforeEnterObserver {
-    private final AuthSession authSession;
+    private transient final AuthSession authSession;
 
     public MainLayout(AuthSession authSession) {
         this.authSession = authSession;
