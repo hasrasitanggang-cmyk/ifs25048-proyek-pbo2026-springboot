@@ -3,6 +3,8 @@ package org.delcom.ifs25048springboottravelplanner.framework.view;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.dependency.JsModule;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.*;
@@ -18,6 +20,7 @@ import java.util.List;
 
 @Route(value = "budget", layout = MainLayout.class)
 @PageTitle("Budget studio | Green Explorer")
+@JsModule("./green-explorer-workspace-v7.js")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class BudgetView extends VerticalLayout implements BeforeEnterObserver {
     private final transient AuthSession auth;
@@ -51,6 +54,8 @@ public class BudgetView extends VerticalLayout implements BeforeEnterObserver {
         table.setWidthFull(); table.setAllRowsVisible(true);
         count.addClassName("ge-muted-text");
         Div detail = new Div(new H3("Budget by journey"), count, table); detail.addClassName("ge-admin-panel");
+        addClassNames("ge7-workspace", "ge7-budget");
+        hero.getElement().appendChild(new Element("ge7-budget-widget"));
         add(hero, controls, stats, chart, detail);
     }
     @Override

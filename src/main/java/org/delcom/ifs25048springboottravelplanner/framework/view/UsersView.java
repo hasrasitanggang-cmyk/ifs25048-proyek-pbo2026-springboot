@@ -6,6 +6,8 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.dependency.JsModule;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -19,6 +21,7 @@ import java.util.Locale;
 
 @Route(value = "users", layout = MainLayout.class)
 @PageTitle("User directory | Green Explorer")
+@JsModule("./green-explorer-workspace-v7.js")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class UsersView extends VerticalLayout implements BeforeEnterObserver {
     private final transient AuthSession auth;
@@ -43,6 +46,8 @@ public class UsersView extends VerticalLayout implements BeforeEnterObserver {
         grid.addComponentColumn(u -> new Button("View journeys", e -> openJourneys(u.id()))).setHeader("Read-only access").setAutoWidth(true);
         grid.setWidthFull(); grid.setHeight("440px"); count.addClassName("ge-muted-text");
         Div panel = new Div(search, count, grid); panel.addClassName("ge-admin-panel");
+        addClassNames("ge7-workspace", "ge7-users");
+        hero.getElement().appendChild(new Element("ge7-users-widget"));
         add(hero, panel);
     }
     @Override public void beforeEnter(BeforeEnterEvent event) {

@@ -11,6 +11,8 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.dependency.JsModule;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -23,6 +25,7 @@ import org.delcom.ifs25048springboottravelplanner.usecase.UserUseCase;
 
 @Route(value = "profile", layout = MainLayout.class)
 @PageTitle("My profile | Green Explorer")
+@JsModule("./green-explorer-workspace-v7.js")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class ProfileView extends VerticalLayout {
     private final transient AuthSession authSession;
@@ -125,6 +128,8 @@ public class ProfileView extends VerticalLayout {
         securityCard.add(securityContent);
         Div cards = new Div(profileCard, securityCard);
         cards.addClassName("ge-profile-grid");
+        addClassNames("ge7-workspace", "ge7-profile");
+        getElement().appendChild(new Element("ge7-profile-widget"));
         add(cards);
     }
 

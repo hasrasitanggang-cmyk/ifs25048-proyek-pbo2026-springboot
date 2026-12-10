@@ -9,9 +9,11 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
@@ -20,6 +22,7 @@ import com.vaadin.flow.router.RouterLink;
 import org.delcom.ifs25048springboottravelplanner.domain.exception.DomainException;
 import org.delcom.ifs25048springboottravelplanner.framework.auth.AuthSession;
 
+@JsModule("./green-explorer-login-v5.js")
 @Route("login")
 @PageTitle("Sign in | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
@@ -33,6 +36,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     public LoginView(AuthSession authSession) {
         this.authSession = authSession;
         SharedViewUi.prepareAuthPage(this);
+        addClassName("ge-login-v5");
 
         Div visual = buildVisual();
         VerticalLayout panel = buildForm();
@@ -44,6 +48,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         title.addClassName("ge-auth-hero-title");
         Div feature = new Div();
         feature.addClassName("ge-auth-feature");
+        feature.getElement().appendChild(new Element("ge-login-roadtrip"));
         feature.add(new Span("01  /  PLAN WITH INTENTION"));
         feature.add(new Span("02  /  EXPLORE AT YOUR PACE"));
         feature.add(new Span("03  /  KEEP THE MEMORIES"));
@@ -53,6 +58,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
 
     private VerticalLayout buildForm() {
         VerticalLayout form = SharedViewUi.authForm("440px");
+        form.getElement().appendChild(new Element("ge-login-mascot"));
 
         SharedViewUi.addFormHeading(form, "WELCOME BACK", "Your next chapter awaits.", "Sign in to pick up where your travel ideas left off.");
 

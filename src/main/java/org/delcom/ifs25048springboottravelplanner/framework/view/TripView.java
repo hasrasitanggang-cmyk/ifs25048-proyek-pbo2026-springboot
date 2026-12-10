@@ -9,9 +9,11 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.router.*;
 import org.delcom.ifs25048springboottravelplanner.adapter.presenter.TripPresenter;
 import org.delcom.ifs25048springboottravelplanner.domain.entity.*;
@@ -27,6 +29,7 @@ import java.util.concurrent.Executor;
 @Route(value = "", layout = MainLayout.class)
 @RouteAlias(value = "trips", layout = MainLayout.class)
 @PageTitle("Your journeys | Green Explorer")
+@JsModule("./green-explorer-companion-v6.js")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class TripView extends VerticalLayout implements BeforeEnterObserver {
     private final transient AuthSession auth;
@@ -68,9 +71,9 @@ public class TripView extends VerticalLayout implements BeforeEnterObserver {
         Div actions = new Div(generate, manual, replay); actions.addClassName("ge-actions");
         Div heroCopy = new Div(eyebrow, greeting, intro, actions);
         heroCopy.addClassName("ge-v2-hero-copy");
-        Div stamp = new Div(new Span("G / E"), new Span("EXPLORE BEYOND"), new Span("PLAN  /  PACK  /  GO"));
-        stamp.addClassName("ge-v2-stamp");
-        stamp.getElement().setAttribute("aria-hidden", "true");
+        Div stamp = new Div();
+        stamp.addClassName("ge6-companion-wrap");
+        stamp.getElement().appendChild(new Element("ge-dashboard-companion"));
         hero.add(heroCopy, stamp);
         hero.addClassName("ge-v2-hero");
         Div quick = new Div(

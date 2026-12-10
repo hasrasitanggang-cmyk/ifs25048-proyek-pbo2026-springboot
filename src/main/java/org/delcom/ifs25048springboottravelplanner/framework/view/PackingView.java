@@ -4,6 +4,8 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.dependency.JsModule;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.notification.Notification;
@@ -19,6 +21,7 @@ import java.util.*;
 
 @Route(value="packing",layout=MainLayout.class)
 @PageTitle("Packing checklist | Green Explorer")
+@JsModule("./green-explorer-workspace-v7.js")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class PackingView extends VerticalLayout implements BeforeEnterObserver {
     private final transient AuthSession auth;
@@ -38,7 +41,9 @@ public class PackingView extends VerticalLayout implements BeforeEnterObserver {
         selector.addValueChangeListener(e -> { if (e.isFromClient()) render(); });
         Button refresh=new Button("Refresh",e->loadTrips());
         Div controls=new Div(selector,refresh);controls.addClassName("ge-budget-controls");
-        panel.addClassName("ge-admin-panel");add(hero,controls,panel);
+        panel.addClassName("ge-admin-panel");addClassNames("ge7-workspace", "ge7-packing");
+        hero.getElement().appendChild(new Element("ge7-packing-widget"));
+        add(hero,controls,panel);
     }
     @Override
     public void beforeEnter(BeforeEnterEvent event) {

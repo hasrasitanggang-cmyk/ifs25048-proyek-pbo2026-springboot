@@ -319,3 +319,441 @@ vaadin-button.ge-motion-replay:hover {background:#ffffff25; color:white;}
   .ge-journey-card:hover,.ge-stat:hover,.ge-v2-shortcut-inner:hover,.ge-drawer-link:hover,.ge-journey-card:hover .ge-cover-image {transform:none;}
   .ge-journey-card,.ge-stat,.ge-cover-image {transition:none;}
 }
+
+/* GREEN EXPLORER V4 - BEGIN */
+/* Forest Club: additive skin, keeps the existing routes and application logic. */
+.ge-app-layout {
+  --ge-forest: #133e2b;
+  --ge-canvas: #f4f6e9;
+  --ge-ink: #183b28;
+  --ge-muted: #526b57;
+  --lumo-primary-color: #216743;
+  --lumo-primary-text-color: #195b38;
+  --lumo-border-radius-m: 14px;
+  background: var(--ge-canvas);
+}
+vaadin-app-layout.ge-app-layout::part(navbar) {
+  background: #f8f9ef;
+  border-bottom: 1px solid #d7e5c6;
+  min-height: 4.4rem;
+  gap: .45rem;
+}
+vaadin-app-layout.ge-app-layout::part(drawer) {
+  background: #133e2b;
+  border: 0;
+}
+.ge-app-layout .ge-navbar-brand-group {
+  align-items: center;
+  min-width: 0;
+  gap: .6rem;
+}
+.ge-navbar-brand-group::before {
+  content: "";
+  flex: 0 0 2.55rem;
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 50%;
+  background: #e5efce url("./ge4-mascot.webp") center / cover no-repeat;
+  box-shadow: 0 0 0 2px #c9e0a8;
+}
+.ge-app-layout .ge-navbar-brand {
+  font: 800 clamp(1.05rem, 2vw, 1.55rem)/1.1 Georgia, serif;
+  color: #153d28;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+.ge-app-layout .ge-navbar-kicker { color: #42634a; border-color: #cfdec2; }
+.ge-app-layout .ge-navbar-avatar {
+  --vaadin-avatar-background: #cde99e;
+  --vaadin-avatar-text-color: #153d28;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+.ge-app-layout .ge-logout-button { color: #214932; white-space: nowrap; font-weight: 800; }
+.ge-app-layout .ge-drawer-toggle {
+  border: 1px solid #d4e4c5;
+  border-radius: 14px;
+  background: #fffef8;
+  color: #173c29;
+  margin-inline: .45rem .15rem;
+  flex-shrink: 0;
+}
+.ge-app-layout .ge-drawer-content {
+  background: radial-gradient(ellipse at bottom left, #225e3d 0%, transparent 58%), #133e2b;
+  padding: 1.4rem .95rem;
+  gap: .5rem;
+}
+.ge-app-layout .ge-drawer-eyebrow { color: #c2e19e; font-size: .68rem; letter-spacing: .14em; }
+.ge-app-layout .ge-drawer-section-gap { margin-top: 1.25rem; }
+.ge-app-layout .ge-drawer-divider { background: #cde99e40; margin: .1rem 0 .3rem; }
+.ge-app-layout .ge-drawer-link {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  border-radius: 15px;
+  padding: .8rem .7rem;
+  min-height: 44px;
+  color: #f7faee;
+  line-height: 1.35;
+  font-weight: 700;
+  font-size: .91rem;
+}
+.ge-drawer-link::before {
+  content: "\1F3E1" / "";
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: 0 0 1.8rem;
+  border-radius: 10px;
+  background: #ffffff15;
+  font-size: 1rem;
+}
+.ge-drawer-link[href$="profile"]::before { content: "\1F510" / ""; }
+.ge-drawer-link[href$="users"]::before { content: "\1F465" / ""; }
+.ge-drawer-link[href$="calendar"]::before { content: "\1F4C5" / ""; }
+.ge-drawer-link[href$="budget"]::before { content: "\1F4B0" / ""; }
+.ge-drawer-link[href$="packing"]::before { content: "\1F392" / ""; }
+.ge-app-layout .ge-drawer-link:hover { background: #ffffff19; color: #fff; text-decoration: none; }
+.ge-app-layout .ge-drawer-link[highlight],
+.ge-app-layout .ge-drawer-link-active {
+  color: #153d28;
+  background: #cde99e;
+  box-shadow: 0 4px 14px #071e1a28;
+}
+.ge-app-layout .ge-drawer-link[highlight]::before { background: #fff8; }
+.ge-app-layout .ge-drawer-link:focus-visible { outline: 3px solid #e7c56c; outline-offset: 2px; }
+.ge-app-layout .ge-drawer-footer {
+  color: #d1e8b6;
+  border: 1px solid #b6d5a04a;
+  background: #ffffff0a;
+  border-radius: 16px;
+  padding: .9rem;
+  line-height: 1.6;
+}
+.ge-drawer-footer::before {
+  content: "";
+  display: block;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  margin-bottom: .65rem;
+  background: #e5efce url("./ge4-mascot.webp") center / cover no-repeat;
+}
+.ge-app-layout .ge-trip-page { padding: clamp(.85rem, 2.5vw, 2rem); gap: 1rem; }
+.ge-app-layout .ge-v2-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 28%);
+  gap: clamp(.8rem, 2.8vw, 2.2rem);
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  border-radius: 30px;
+  background: radial-gradient(ellipse at 85% 15%, #538e50 0, transparent 58%), linear-gradient(135deg,#286b45,#133e2b);
+  box-shadow: 0 12px 30px #153d2820;
+}
+.ge-app-layout .ge-v2-hero .ge-trip-heading {
+  color: #fffbe5;
+  font: 800 clamp(2rem, 4vw, 3.6rem)/1.02 Georgia, serif;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.ge-app-layout .ge-v2-hero p { color: #f0f6e2; line-height: 1.6; }
+.ge-app-layout .ge-v2-hero .ge-hero-eyebrow { color: #d8efac; }
+.ge-app-layout .ge-v2-hero .ge-primary-button { background: #d5efaa; color: #173d28; border-radius: 999px; }
+.ge-app-layout .ge-v2-hero .ge-hero-secondary { background: #ffffff20; color: #fff; border: 1px solid #ffffff60; border-radius: 999px; }
+.ge-app-layout .ge-motion-replay { border-radius: 999px; }
+.ge-app-layout .ge-v2-stamp {
+  width: 100%;
+  max-width: 235px;
+  justify-self: center;
+  border: 2px dashed #d7edab;
+  background: #194b33;
+  padding: .65rem;
+  box-sizing: border-box;
+  gap: .25rem;
+  transform: none;
+  box-shadow: 0 9px 22px #102e2350;
+}
+.ge-app-layout .ge-v2-stamp span:first-child {
+  font-size: 0;
+  width: 72%;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #dcebc2 url("./ge4-mascot.webp") center / cover no-repeat;
+}
+.ge-app-layout .ge-v2-stamp span:not(:first-child) { font-size: clamp(.42rem,.8vw,.64rem); letter-spacing: .09em; color: #f0f7d7; }
+.ge-app-layout .ge-stat { border-radius: 20px; border: 1px solid #d7e6c8; border-top: 3px solid #82b86a; background: #fffef8; padding: .85rem; }
+.ge-app-layout .ge-stat-label { color: #42634a; }
+.ge-app-layout .ge-stat-value { color: #153d28; font-weight: 800; }
+.ge-v2-hero + .ge-stat-grid > .ge-stat::before { content: "\1F30D" / ""; display: block; margin-bottom: .4rem; font-size: 1.15rem; }
+.ge-v2-hero + .ge-stat-grid > .ge-stat:nth-child(2)::before { content: "\1F9ED" / ""; }
+.ge-v2-hero + .ge-stat-grid > .ge-stat:nth-child(3)::before { content: "\1F6F6" / ""; }
+.ge-v2-hero + .ge-stat-grid > .ge-stat:nth-child(4)::before { content: "\1F3C6" / ""; }
+.ge-v2-hero + .ge-stat-grid > .ge-stat:nth-child(5)::before { content: "\1F4B0" / ""; }
+.ge-app-layout .ge-calendar-next { background: linear-gradient(125deg,#276d46,#133e2b); border-radius: 24px; }
+.ge-app-layout .ge-v2-shortcut-inner,
+.ge-app-layout .ge-admin-panel,
+.ge-app-layout .ge-profile-card,
+.ge-app-layout .ge-journey-card { border-radius: 22px; background: #fffef8; border-color: #d7e6c8; }
+.ge-app-layout .ge-v2-shortcut-inner { padding: 1.15rem; }
+.ge-app-layout .ge-v2-shortcut { white-space: normal; text-align: start; }
+.ge-app-layout .ge-admin-hero { border-radius: 26px; background: linear-gradient(130deg,#286b45,#133e2b); }
+.ge-app-layout vaadin-button:focus-visible { outline: 3px solid #ad7b24; outline-offset: 2px; }
+@keyframes ge4-mascot-pop { 0% {transform: scale(.86) rotate(-10deg);} 65% {transform: scale(1.06) rotate(5deg);} 100% {transform: scale(1) rotate(0);} }
+@media (prefers-reduced-motion: no-preference) {
+  .ge-navbar-brand-group::before { animation: ge4-mascot-pop .65s ease-out backwards; transition: transform .25s ease; }
+  .ge-app-layout .ge-v2-stamp span:first-child { animation: ge4-mascot-pop .9s .2s ease-out backwards; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .ge-navbar-brand-group:hover::before { transform: rotate(-9deg) scale(1.12); }
+  .ge-app-layout .ge-v2-stamp:hover span:first-child { transform: rotate(10deg) scale(1.09); }
+  .ge-app-layout .ge-drawer-link:hover { transform: translateX(3px); }
+}
+@media(max-width: 900px) { .ge-app-layout .ge-v2-hero { grid-template-columns: minmax(0,1fr) minmax(115px,24%); gap: 1rem; } }
+@media(max-width: 650px) {
+  .ge-app-layout .ge-v2-hero { grid-template-columns: minmax(0,1fr); padding: 1.35rem; }
+  .ge-app-layout .ge-v2-stamp { display: none; }
+  .ge-app-layout .ge-navbar-brand-group { gap: .35rem; }
+  .ge-navbar-brand-group::before { width: 1.85rem; height: 1.85rem; flex-basis: 1.85rem; }
+  .ge-app-layout .ge-navbar-kicker { display: none; }
+  .ge-app-layout .ge-navbar-brand { font-size: clamp(.85rem,3.3vw,1.1rem); }
+  .ge-app-layout .ge-logout-button { font-size: .8rem; padding-inline: .3rem; }
+}
+@media(max-width: 380px) {
+  .ge-app-layout .ge-navbar-avatar { display: none; }
+  .ge-navbar-brand-group::before { width: 1.5rem; height: 1.5rem; flex-basis: 1.5rem; }
+}
+/* GREEN EXPLORER V4 - END */
+
+/* GREEN EXPLORER V4.1 - BEGIN */
+.ge-app-layout .ge-v2-hero {
+  background: linear-gradient(118deg,#297749,#13452e);
+  grid-template-columns: minmax(0,1fr) minmax(150px,28%);
+  padding: clamp(1.5rem,3vw,2.5rem);
+}
+.ge-app-layout .ge-v2-hero .ge-trip-heading { font-size: clamp(2rem,4vw,3.45rem); }
+.ge-app-layout .ge-v2-stamp.ge41-stamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 240px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: #ffffff09;
+  box-shadow: none;
+  isolation: isolate;
+}
+.ge41-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./ge41-orbit.svg") center / contain no-repeat;
+  pointer-events: none;
+  z-index: -1;
+}
+.ge-app-layout vaadin-button.ge41-mascot {
+  box-sizing: border-box;
+  width: 67%;
+  height: 67%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent url("./ge4-mascot.webp") center 6% / 78% auto no-repeat;
+  color: #f1f9df;
+  font-size: clamp(.65rem,1.1vw,.9rem);
+  font-weight: 750;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+}
+.ge-app-layout vaadin-button.ge41-mascot::part(label) {
+  background: #153d28;
+  border-radius: 999px;
+  padding: .3em .6em;
+  margin-bottom: .45em;
+  white-space: nowrap;
+}
+.ge-app-layout vaadin-button.ge41-mascot:focus-visible { outline: 3px solid #fff3b9; outline-offset: 4px; }
+.ge-app-layout .ge-v2-shortcut-inner { flex-direction: column; align-items: flex-start; gap: .4rem; }
+.ge-app-layout .ge-v2-index { border-radius: 50%; width: 34px; height: 34px; background: #cde99e; }
+.ge-app-layout vaadin-button.ge-v2-shortcut { font: 800 1.2rem Georgia,serif; }
+.ge-app-layout .ge-v2-hero + .ge-stat-grid > .ge-stat { padding: .7rem .85rem; }
+.ge-app-layout .ge-v2-hero + .ge-stat-grid > .ge-stat::before { display: none; }
+.ge-app-layout .ge-v2-hero + .ge-stat-grid .ge-stat-value { font-size: clamp(1.05rem,1.7vw,1.5rem); }
+.ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 1rem;
+}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next > :not(vaadin-button) { grid-column: 1; }
+.ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next > vaadin-button {
+  grid-column: 2; grid-row: 1 / span 3; background: #cde99e; color: #173d28; border-radius: 999px;
+}
+@keyframes ge41-orbit-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ge41-stamp:hover::before, .ge41-stamp:focus-within::before { animation: ge41-orbit-spin 8s linear infinite; }
+  .ge-app-layout vaadin-button.ge41-mascot { transition: transform .2s ease; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .ge-app-layout vaadin-button.ge41-mascot:hover:not([disabled]) { transform: scale(1.06); }
+}
+@media (min-width: 1250px) {
+  .ge-app-layout .ge-v2-hero + .ge-stat-grid { grid-template-columns: repeat(4,minmax(0,1fr)) minmax(0,1.25fr); }
+}
+@media (max-width: 650px) {
+  .ge-app-layout .ge-v2-hero { grid-template-columns: minmax(0,1fr); }
+  .ge-app-layout .ge-v2-stamp.ge41-stamp { max-width: 165px; }
+  .ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next { grid-template-columns: minmax(0,1fr); }
+  .ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next > vaadin-button { grid-column: 1; grid-row: auto; justify-self: start; }
+}
+/* GREEN EXPLORER V4.1 - END */
+
+/* GREEN EXPLORER V6 - BEGIN: workspace only */
+.ge-app-layout {--ge-canvas:#f3f4e8;--ge-ink:#193d2c;--ge-muted:#45634f;--lumo-primary-color:#236b48;--lumo-primary-text-color:#185c3a;--lumo-border-radius-m:14px;background:var(--ge-canvas);}
+.ge-app-layout .ge-navbar-brand-group::before {background: url('./ge6-leaf.svg') center/contain no-repeat;box-shadow:none;border-radius:0;flex-basis:2.7rem;width:2.7rem;height:2.7rem;}
+.ge-app-layout .ge-drawer-footer::before {display:none;content:none;}
+.ge-app-layout .ge-drawer-footer {border:0;border-top:1px solid #a4c78b55;background:transparent;border-radius:0;padding:.75rem .2rem;}
+.ge-app-layout .ge-drawer-content {padding:1.25rem .9rem;gap:.38rem;background:radial-gradient(ellipse at 0 100%,#2c6745,transparent 65%),#143f2d;}
+.ge-app-layout .ge-drawer-link {min-height:46px;border-radius:13px;}
+.ge-app-layout .ge-drawer-link[highlight],.ge-app-layout .ge-drawer-link-active {color:#193c28;background:#d5efab;box-shadow:inset 4px 0 #86bb50,0 5px 12px #0a2b2140;}
+.ge-app-layout .ge-trip-page,.ge-app-layout .ge-profile-page {background:radial-gradient(#a7bd8d33 1px,transparent 1px) 0 0/19px 19px,var(--ge-canvas);padding:clamp(16px,2.4vw,36px);gap:1.1rem;}
+.ge-app-layout .ge-v2-hero {grid-template-columns:minmax(0,1fr) minmax(235px,34%);padding:clamp(20px,3vw,36px);gap:clamp(16px,3vw,42px);border-radius:32px;background:radial-gradient(ellipse at 100% 0,#45845a 0,transparent 70%),linear-gradient(130deg,#1f6948,#103d2b);box-shadow:0 8px 0 #c8dbc0;min-height:315px;}
+.ge-app-layout .ge-v2-hero:has(ge-dashboard-companion[data-scene="sunset"]) {background:linear-gradient(125deg,#35694e,#754c50);}
+.ge-app-layout .ge-v2-hero:has(ge-dashboard-companion[data-scene="night"]) {background:linear-gradient(125deg,#254f54,#182e43);}
+.ge-app-layout .ge-v2-hero .ge-trip-heading {font-size:clamp(2rem,3.9vw,3.6rem);line-height:1.03;letter-spacing:-.045em;}
+.ge-app-layout .ge-v2-hero .ge-actions {gap:.6rem;}
+.ge-app-layout .ge-v2-hero .ge-actions vaadin-button {min-height:44px;padding:.45rem .9rem;box-shadow:0 3px 0 #0e2e2440;white-space:normal;}
+.ge-app-layout .ge-v2-hero vaadin-button.ge-motion-replay {background:#214b3b;color:#fff;border:1px solid #b5d1a4;}
+.ge-app-layout .ge6-companion-wrap {display:block;min-width:0;width:100%;position:relative;z-index:1;}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid > .ge-stat {position:relative;padding:1rem .85rem;border:1px solid #d2dfc4;border-radius:20px;background:#fffef8;box-shadow:0 4px 0 #d7e5c9;min-height:108px;box-sizing:border-box;}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid > .ge-stat::before {display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e4efc8;margin-bottom:7px;font-size:1.18rem;}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid > .ge-stat:nth-child(2)::before{background:#fde5bd;}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid > .ge-stat:nth-child(3)::before{background:#d6eee7;}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid > .ge-stat:nth-child(4)::before{background:#f8e4bc;}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid > .ge-stat:nth-child(5)::before{background:#f5dfdf;}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid .ge-stat-value {font-size:clamp(1.1rem,1.8vw,1.65rem);}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next {position:relative;overflow:hidden;background:linear-gradient(110deg,#dcedae,#c5e1ba);color:#173e2c;border:1px solid #afce9d;box-shadow:0 4px 0 #cbdcb9;padding:1.3rem 1.5rem;}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next :is(h2,h3,p,.ge-hero-eyebrow) {color:#214b33;}
+.ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next > vaadin-button {background:#245f40;color:#fff;min-height:44px;}
+.ge-app-layout .ge-v2-shortcut-inner {position:relative;overflow:hidden;min-height:155px;display:flex;flex-direction:row;align-items:center;gap:1rem;padding:1.05rem;border:1px solid #c7d8af;box-shadow:0 5px 0 #d5e4c3;background:#f4f9e7;border-radius:23px;}
+.ge-app-layout .ge-v2-shortcut-inner:nth-child(2){background:#fff1e8;border-color:#ebcfc1;box-shadow:0 5px 0 #eed9ce;}
+.ge-app-layout .ge-v2-shortcut-inner:nth-child(3){background:#e5f2ed;border-color:#c2dcd0;box-shadow:0 5px 0 #cddfd5;}
+.ge-app-layout .ge-v2-index {font-size:0;background:#fff9;width:58px;height:58px;border-radius:19px;flex:none;}
+.ge-app-layout .ge-v2-index::before {content:'📅' / '';font-size:30px;line-height:1;}
+.ge-app-layout .ge-v2-shortcut-inner:nth-child(2) .ge-v2-index::before{content:'🐷' / '';}
+.ge-app-layout .ge-v2-shortcut-inner:nth-child(3) .ge-v2-index::before{content:'🎒' / '';}
+.ge-app-layout .ge-v2-shortcut-copy {flex:1;min-width:0;}
+.ge-app-layout vaadin-button.ge-v2-shortcut {background:none;box-shadow:none;border:0;min-height:44px;max-width:100%;padding:0;color:#173e2b;font:800 clamp(1rem,1.6vw,1.3rem)/1.2 Georgia,serif;white-space:normal;}
+.ge-app-layout vaadin-button.ge-v2-shortcut::part(label){white-space:normal;text-align:left;}
+.ge-app-layout .ge-v2-shortcut-note {color:#435e49;line-height:1.4;}
+.ge-app-layout .ge-v2-filters {gap:.5rem;padding:.2rem 0;}
+.ge-app-layout vaadin-button.ge-v2-chip {background:#fffef9;color:#24543b;border:1px solid #c6d8b5;min-height:40px;box-shadow:none;}
+.ge-app-layout vaadin-button.ge-v2-chip.ge-v2-chip-active {background:#245f40;color:#fff;border-color:#245f40;box-shadow:0 3px 0 #b2cba7;}
+.ge-app-layout .ge-trip-controls {background:#fffef9;border:1px solid #d6e1cb;border-radius:19px;padding:12px;box-sizing:border-box;}
+.ge-app-layout .ge-journey-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.15rem;}
+.ge-app-layout .ge-journey-card {border-radius:25px;border:1px solid #d1dfc4;box-shadow:0 5px 0 #d7e3ca;background:#fffef9;}
+.ge-app-layout .ge-trip-banner.ge-has-cover {min-height:245px;}
+.ge-app-layout .ge-trip-status {border:1px solid #ffffff70;background:#184a35;color:#fff;padding:.4rem .7rem;}
+.ge-app-layout .ge-trip-card-body {padding:1.2rem;gap:.75rem;}
+.ge-app-layout .ge-trip-card-body .ge-actions vaadin-button {min-height:40px;border-radius:12px;background:#e7f0dc;color:#174b33;box-shadow:none;}
+.ge-app-layout .ge-trip-card-body .ge-actions vaadin-button.ge-danger {background:#f9e3df;color:#982d24;}
+.ge-app-layout :is(vaadin-text-field,vaadin-password-field,vaadin-combo-box,vaadin-text-area)::part(input-field) {background:#f5f8ed;border:1px solid #c6d7ba;border-radius:13px;box-shadow:none;}
+.ge-app-layout :is(vaadin-text-field,vaadin-password-field,vaadin-combo-box,vaadin-text-area)[focused]::part(input-field) {outline:2px solid #39804d;outline-offset:2px;}
+.ge-app-layout .ge-profile-card,.ge-app-layout .ge-admin-panel {background:#fffef9;border:1px solid #d0ddc3;border-radius:24px;padding:clamp(15px,2vw,24px);box-shadow:0 5px 0 #dce6d1;}
+.ge-app-layout .ge-profile-card:first-child{border-top:5px solid #85b968;}.ge-app-layout .ge-profile-card:nth-child(2){border-top:5px solid #e2bc83;}
+.ge-app-layout .ge-profile-identity {align-items:center;}.ge-app-layout .ge-profile-avatar,.ge-app-layout .ge-avatar-photo{border:3px solid #a4cd87;box-sizing:border-box;}
+.ge-app-layout .ge-admin-hero {position:relative;min-height:150px;overflow:hidden;border-radius:28px;box-shadow:0 5px 0 #c7d9bc;}
+.ge-app-layout .ge-calendar-day {min-height:40px;border-radius:13px;}
+.ge-app-layout vaadin-button.ge-calendar-day.ge-calendar-selected {background:#245f40;color:#fff;box-shadow:0 3px 0 #a5bf95;}
+.ge-app-layout .ge-calendar-agenda-item {border-left:4px solid #7aaa60;background:#eef5e5;}
+.ge-app-layout .ge-budget-track {height:18px;background:#e7eddb;box-shadow:inset 0 2px 3px #163c2910;}
+.ge-app-layout .ge-budget-fill {background-image:repeating-linear-gradient(120deg,#ffffff18 0 8px,transparent 8px 16px);}
+.ge-app-layout vaadin-checkbox.ge-packing-item {border:1px solid #c9dbbd;border-radius:16px;min-height:48px;box-sizing:border-box;background:#f5f9ed;}
+.ge-app-layout vaadin-checkbox.ge-packing-item[checked]{background:#dcf0bf;border-color:#91b96b;}
+.ge-app-layout vaadin-checkbox.ge-packing-item[checked]::part(label){color:#2a5837;}
+.ge-app-layout .ge-packing-count{padding:.4rem .75rem;border-radius:99px;background:#e0efc7;color:#204d35;}
+.ge-app-layout vaadin-progress-bar.ge-packing-progress {--vaadin-progress-bar-value-background:#39804d;--vaadin-progress-bar-height:14px;}
+.ge-app-layout .ge-empty {background:#fffef9;border:2px dashed #bfd3a6;}
+.ge-app-layout .ge-empty::before {content:'';display:block;width:80px;height:80px;margin:auto;background:url('./ge6-leaf.svg') center/contain no-repeat;}
+.ge-app-layout vaadin-button:focus-visible,.ge-app-layout a:focus-visible {outline:3px solid #a76b15;outline-offset:3px;}
+@keyframes ge6-wiggle {0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}65%{transform:rotate(9deg)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.ge-app-layout .ge-v2-shortcut-inner:hover .ge-v2-index,.ge-app-layout .ge-v2-shortcut-inner:focus-within .ge-v2-index{animation:ge6-wiggle .5s ease;}.ge-app-layout .ge-v2-shortcut-inner:hover{transform:translateY(-4px);}.ge-app-layout .ge-journey-card:hover{transform:translateY(-5px);}.ge-app-layout .ge-v2-hero{transition:background .3s;}}
+@media(max-width:1050px){.ge-app-layout .ge-v2-hero + .ge-stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));}.ge-app-layout .ge-v2-shortcut-inner{min-height:125px;}}
+@media(max-width:760px){.ge-app-layout .ge-v2-hero{grid-template-columns:minmax(0,1fr);min-height:0;}.ge-app-layout .ge6-companion-wrap{max-width:360px;justify-self:center;}.ge-app-layout .ge-navbar-brand-group::before{width:1.9rem;height:1.9rem;flex-basis:1.9rem;}.ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next{grid-template-columns:1fr;}.ge-app-layout .ge-v2-hero + .ge-stat-grid + .ge-calendar-next > vaadin-button{grid-column:1;grid-row:auto;justify-self:start;}}
+@media(prefers-reduced-motion:reduce){.ge-app-layout *, .ge-app-layout *::before,.ge-app-layout *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}.ge-app-layout .ge-journey-card:hover,.ge-app-layout .ge-stat:hover,.ge-app-layout .ge-v2-shortcut-inner:hover{transform:none;}}
+/* GREEN EXPLORER V6 - END */
+
+/* GREEN EXPLORER V7 WORKSPACES - BEGIN */
+.ge-app-layout .ge7-workspace{--ge7-ink:#234b35;--ge7-cream:#fffef8;--ge7-line:#cdddbd;box-sizing:border-box;width:100%;min-width:0;gap:clamp(12px,1.5vw,20px);background:radial-gradient(#b8cda64d 1px,transparent 1px) 0 0/22px 22px,#f3f6e8;}
+.ge-app-layout .ge7-workspace .ge-admin-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,42%);grid-template-rows:auto auto auto;column-gap:clamp(15px,2.5vw,36px);row-gap:7px;align-items:center;padding:clamp(18px,2.5vw,30px);min-height:0;overflow:visible;box-shadow:0 5px 0 #c5d8bc;}
+.ge-app-layout .ge7-workspace .ge-admin-hero > :is(.ge-hero-eyebrow,h2,p){grid-column:1;margin:0;}
+.ge-app-layout .ge7-workspace .ge-admin-hero > h2{font-size:clamp(1.8rem,3.2vw,2.8rem);line-height:1.08;overflow-wrap:anywhere;}
+.ge-app-layout .ge7-workspace .ge-admin-hero > p{font-size:clamp(.85rem,1.2vw,1rem);line-height:1.5;}
+.ge-app-layout .ge7-workspace .ge-admin-hero > :is(ge7-calendar-widget,ge7-budget-widget,ge7-packing-widget,ge7-users-widget){grid-column:2;grid-row:1/4;align-self:center;}
+.ge-app-layout .ge7-workspace .ge-admin-panel{box-sizing:border-box;min-width:0;border:1px solid var(--ge7-line);border-radius:25px;background:var(--ge7-cream);box-shadow:0 5px 0 #d8e3c8;padding:clamp(15px,2vw,25px);}
+.ge-app-layout .ge7-workspace vaadin-button:not([disabled]){cursor:pointer;min-height:38px;border-radius:13px;font-weight:650;color:#24543b;}
+.ge-app-layout .ge7-workspace vaadin-button.ge-primary-button:not([disabled]){background:#246946;color:#fff;}
+.ge-app-layout .ge7-workspace vaadin-button[theme~="primary"]:not([disabled]){color:#fff;}
+.ge-app-layout .ge7-workspace vaadin-button:focus-visible{outline:3px solid #a06b21;outline-offset:2px;}
+/* Profile: two independent panels, no width/padding overlap. */
+.ge-app-layout .ge7-profile{max-width:1200px!important;margin:0 auto!important;padding:clamp(16px,3vw,36px);}
+.ge-app-layout .ge7-profile .ge-profile-title{font-size:clamp(2rem,3.7vw,3.1rem);line-height:1.1;margin:0;}
+.ge-app-layout .ge7-profile .ge-profile-subtitle{margin:0;}
+.ge-app-layout .ge7-profile .ge-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(15px,2vw,24px);align-items:stretch;width:100%;box-sizing:border-box;}
+.ge-app-layout .ge7-profile .ge-profile-card{width:100%!important;min-width:0;max-width:100%;box-sizing:border-box;padding:clamp(10px,1.6vw,18px);overflow:hidden;border-radius:25px;background:var(--ge7-cream);}
+.ge-app-layout .ge7-profile .ge-profile-card > vaadin-vertical-layout{min-width:0;max-width:100%;box-sizing:border-box;}
+.ge-app-layout .ge7-profile .ge-profile-identity{max-width:100%;min-width:0;flex-wrap:wrap;}
+.ge-app-layout .ge7-profile .ge-profile-avatar,.ge-app-layout .ge7-profile .ge-avatar-photo{width:78px;height:78px;object-fit:cover;border-radius:50%;border:4px solid #d4e7a9;}
+.ge-app-layout .ge7-profile .ge-avatar-button{min-width:0;height:auto;max-width:100%;background:transparent;box-shadow:none;padding:4px;}
+.ge-app-layout .ge7-profile ge7-profile-widget{width:100%;max-width:100%;}
+.ge-app-layout .ge7-profile vaadin-text-field[readonly]::part(input-field){background:#e9eedf;border-style:dashed;}
+/* Calendar: postcard-like countdown, event dots and clear selection. */
+.ge-app-layout .ge7-calendar .ge-calendar-next{position:relative;box-sizing:border-box;background:linear-gradient(105deg,#e4efb8,#e2efd7);color:var(--ge7-ink);border:1px solid #c7dbac;box-shadow:0 5px 0 #d6e3c5;border-radius:22px;}
+.ge-app-layout .ge7-calendar .ge-calendar-next :is(h2,p,.ge-hero-eyebrow){color:#234b35;}
+.ge-app-layout .ge7-calendar .ge-calendar-next > vaadin-button:not([disabled]){background:#286a47;color:white;border-radius:99px;padding-inline:1rem;}
+.ge-app-layout .ge7-calendar .ge-calendar-split{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;}
+.ge-app-layout .ge7-calendar .ge-calendar-grid{gap:7px;min-width:0;grid-template-columns:repeat(7,minmax(0,1fr));}
+.ge-app-layout .ge7-calendar .ge-calendar-controls{flex-wrap:wrap;gap:7px;}
+.ge-app-layout .ge7-calendar .ge-calendar-day{position:relative;min-width:0;width:100%;min-height:52px;margin:0;border-radius:13px;background:#fafcf3;color:#244d36;border:1px solid #d8e2ca;box-shadow:0 2px 0 #e3e8d9;}
+.ge-app-layout .ge7-calendar .ge-calendar-has-trip{background:#e0efb8;border-color:#a5c47b;}
+.ge-app-layout .ge7-calendar .ge-calendar-has-trip::after{content:'';position:absolute;bottom:5px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#39784b;}
+.ge-app-layout .ge7-calendar .ge-calendar-today{outline:2px dashed #6b9a51;outline-offset:-3px;}
+.ge-app-layout .ge7-calendar vaadin-button.ge-calendar-selected:not([disabled]),.ge-app-layout .ge7-calendar button.ge-calendar-selected{background:#286447;color:white;box-shadow:0 3px 0 #a5bd96;}
+.ge-app-layout .ge7-calendar .ge-calendar-selected::after{background:#f7e49d;}
+.ge-app-layout .ge7-calendar .ge-calendar-split > .ge-admin-panel:nth-child(2){background:linear-gradient(150deg,#fffef7,#e9f2df);min-height:180px;}
+.ge-app-layout .ge7-calendar .ge-calendar-agenda-item{border-radius:16px;border-left:4px solid #8fbb6e;padding:12px;}
+/* Budget: color-coded cards, readable chart and real estimates. */
+.ge-app-layout .ge7-budget .ge-stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;}
+.ge-app-layout .ge7-budget .ge-stat{box-sizing:border-box;min-width:0;min-height:105px;border-radius:22px;background:#fff5e1;border:1px solid #e8d2aa;box-shadow:0 4px 0 #eddfc8;padding:16px;}
+.ge-app-layout .ge7-budget .ge-stat:nth-child(2){background:#e7f2d6;border-color:#cbdcb2;box-shadow:0 4px 0 #d9e5c9;}
+.ge-app-layout .ge7-budget .ge-stat:nth-child(3){background:#fce8ed;border-color:#e8ccd4;box-shadow:0 4px 0 #eddae0;}
+.ge-app-layout .ge7-budget .ge-stat-value{font-size:clamp(1.15rem,2vw,1.65rem);overflow-wrap:anywhere;}
+.ge-app-layout .ge7-budget .ge-budget-track{height:20px;border-radius:99px;background:#e9eedf;}
+.ge-app-layout .ge7-budget .ge-budget-fill{border-radius:99px;transition:width .45s ease;}
+.ge-app-layout .ge7-budget .ge-budget-label{flex-wrap:wrap;gap:5px;}
+/* Packing: actual checklist stays server-backed. */
+.ge-app-layout .ge7-packing .ge-packing-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;}
+.ge-app-layout .ge7-packing vaadin-checkbox.ge-packing-item{padding:10px 12px;min-height:56px;border-radius:16px;background:#f8faef;border-color:#d4e1c1;--vaadin-checkbox-background:#fff;}
+.ge-app-layout .ge7-packing vaadin-checkbox.ge-packing-item[checked]{background:#e1f0bf;border-color:#9ebd73;box-shadow:0 3px 0 #c7da9e;}
+.ge-app-layout .ge7-packing vaadin-checkbox.ge-packing-item::part(checkbox){border-radius:7px;}
+.ge-app-layout .ge7-packing vaadin-checkbox.ge-packing-item[checked]::part(checkbox){background:#36774b;border-color:#36774b;}
+.ge-app-layout .ge7-packing .ge-packing-count{background:#edf4d7;border:1px solid #c8dca4;}
+.ge-app-layout .ge7-packing .ge-packing-head{flex-wrap:wrap;gap:8px;}
+/* Directory: preserve admin controls and table semantics, remove excess blank area for few rows. */
+.ge-app-layout .ge7-users vaadin-grid,.ge-app-layout .ge7-budget vaadin-grid{border:1px solid #cddbbf;border-radius:15px;overflow:hidden;--lumo-base-color:#fffdf6;--lumo-row-stripe-color:#f1f6e7;}
+.ge-app-layout .ge7-users vaadin-grid::part(header-cell),.ge-app-layout .ge7-budget vaadin-grid::part(header-cell){background:#e7efda;color:#244e36;font-weight:750;}
+.ge-app-layout .ge7-users vaadin-grid::part(body-cell){background:#fffdf7;}
+.ge-app-layout .ge7-users.ge7-small-directory vaadin-grid{height:clamp(165px,20vw,250px)!important;}
+.ge-app-layout .ge7-users.ge7-compact vaadin-grid{--vaadin-grid-cell-padding-block:4px;--lumo-size-m:30px;}
+.ge-app-layout .ge7-users.ge7-compact vaadin-grid::part(body-cell){padding-block:3px;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.ge-app-layout .ge7-workspace vaadin-button:not([disabled]){transition:transform .18s ease,box-shadow .18s ease;}.ge-app-layout .ge7-workspace vaadin-button:not([disabled]):hover{transform:translateY(-2px);box-shadow:0 3px 0 #8fa88a55;}.ge-app-layout .ge7-packing vaadin-checkbox.ge-packing-item:hover{transform:translateY(-2px);}.ge-app-layout .ge7-calendar .ge-calendar-day:hover{transform:translateY(-3px);}}
+@media(max-width:1100px){.ge-app-layout .ge7-workspace .ge-admin-hero{grid-template-columns:minmax(0,1fr);}.ge-app-layout .ge7-workspace .ge-admin-hero > :is(ge7-calendar-widget,ge7-budget-widget,ge7-packing-widget,ge7-users-widget){grid-column:1;grid-row:auto;max-width:580px;}.ge-app-layout .ge7-calendar .ge-calendar-split{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:900px){.ge-app-layout .ge7-profile .ge-profile-grid{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:520px){.ge-app-layout .ge7-workspace{padding:12px!important;}.ge-app-layout .ge7-calendar .ge-calendar-grid{gap:4px;}.ge-app-layout .ge7-calendar .ge-calendar-day{min-height:40px;padding:0;}.ge-app-layout .ge7-calendar .ge-calendar-day::part(label){padding:0;}}
+@media(prefers-reduced-motion:reduce){.ge-app-layout .ge7-workspace *, .ge-app-layout .ge7-workspace *::before,.ge-app-layout .ge7-workspace *::after{animation:none!important;transition:none!important;}}
+/* GREEN EXPLORER V7 WORKSPACES - END */

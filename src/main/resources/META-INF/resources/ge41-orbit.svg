@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs><path id="orbit" d="M120 120 m-97 0 a97 97 0 1 1 194 0 a97 97 0 1 1 -194 0"/></defs>
+  <circle cx="120" cy="120" r="116" fill="none" stroke="#b7db83" stroke-width="2" opacity=".75"/>
+  <circle cx="120" cy="120" r="80" fill="none" stroke="#b7db83" stroke-width="1" opacity=".35"/>
+  <text fill="#d5efaa" font-family="Arial,sans-serif" font-size="13" font-weight="bold" letter-spacing="2"><textPath href="#orbit" textLength="596" lengthAdjust="spacing">EXPLORE BEYOND • PLAN / PACK / GO • EXPLORE BEYOND • PLAN / PACK / GO • </textPath></text>
+</svg>

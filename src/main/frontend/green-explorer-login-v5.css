@@ -1,0 +1,38 @@
+/* Green Explorer V5: login only. Existing fields, ids and actions remain intact. */
+.ge-login-v5.ge-auth-page{background:#f4f8e9;color:#143d2c;min-height:100dvh;height:auto!important;--lumo-primary-color:#216e48;--lumo-primary-text-color:#185a3b;--lumo-body-text-color:#143d2c;--lumo-secondary-text-color:#48654f;}
+.ge-login-v5 .ge-auth-shell{display:flex;min-height:100dvh;height:auto!important;align-items:stretch;gap:0;}
+.ge-login-v5 .ge-auth-visual{box-sizing:border-box;width:49%;flex:0 0 49%;min-height:100dvh;background:radial-gradient(ellipse at 80% 5%,#438d60 0,transparent 48%),linear-gradient(155deg,#286f49,#123e2a 58%,#0d2e22);}
+.ge-login-v5 .ge-auth-visual-content{box-sizing:border-box;width:min(100%,690px);padding:clamp(28px,4vw,68px);justify-content:center;gap:0;}
+.ge-login-v5 .ge-auth-brand{display:flex;align-items:center;gap:10px;color:#f4fbe5;margin:0 0 clamp(24px,5vh,60px);font-size:13px;letter-spacing:.17em;}
+.ge-login-v5 .ge-auth-brand::before{content:'✦';display:grid;place-items:center;background:#d4ed99;color:#173f2b;border-radius:50%;width:34px;height:34px;font-size:19px;}
+.ge-login-v5 .ge-auth-eyebrow{color:#d5ed9e;font-size:11px;letter-spacing:.19em;}
+.ge-login-v5 .ge-auth-hero-title{font-family:Georgia,serif;font-weight:800;color:#f9f9df;font-size:clamp(2.7rem,4.35vw,5.1rem);line-height:.99;letter-spacing:-.045em;margin:16px 0;white-space:normal;}
+.ge-login-v5 .ge-auth-hero-copy{color:#e1edda;font-size:clamp(.96rem,1.25vw,1.15rem);line-height:1.55;margin:0;max-width:36ch;}
+.ge-login-v5 .ge-auth-feature{margin-top:26px;gap:8px;color:#e0eed3;font-size:10px;letter-spacing:.13em;}
+.ge-login-v5 ge-login-roadtrip{display:block;width:100%;margin:0 0 10px;}
+.ge-login-v5 .ge-auth-panel{box-sizing:border-box;flex:1;min-width:0;width:51%;min-height:100dvh;padding:clamp(30px,4vw,66px);background:radial-gradient(circle,#a3c48a55 1px,transparent 1.5px) 0 0/22px 22px,#f5f8eb;}
+.ge-login-v5 .ge-auth-form{box-sizing:border-box;position:relative;overflow:visible;background:#fffefa;border:1px solid #d2e4bd;border-radius:30px;padding:24px clamp(20px,3vw,38px) 30px!important;box-shadow:0 8px 0 #dceacb,0 25px 56px #254d2920;gap:7px;--vaadin-vertical-layout-spacing:7px;max-width:470px!important;}
+.ge-login-v5 ge-login-mascot{align-self:center;display:block;width:138px;height:112px;margin-top:-74px;margin-bottom:3px;flex:none;}
+.ge-login-v5 .ge-form-eyebrow{color:#246743;font-size:11px;letter-spacing:.17em;margin-top:3px;}
+.ge-login-v5 .ge-form-title{font-family:Georgia,serif;color:#133f2c;font-size:clamp(2rem,3vw,3.15rem);letter-spacing:-.035em;line-height:1.04;margin:4px 0;}
+.ge-login-v5 .ge-form-copy{color:#48654f;font-size:.92rem;line-height:1.45;margin:2px 0 12px;}
+.ge-login-v5 .ge-input{--lumo-border-radius-m:24px;--vaadin-input-field-border-radius:24px;--vaadin-input-field-background:#f3f7e9;--vaadin-input-field-border-color:#c9dfb6;--vaadin-input-field-border-width:1px;--vaadin-input-field-label-color:#1c4933;--lumo-contrast-10pct:#edf4e3;--lumo-contrast-60pct:#48654f;}
+.ge-login-v5 .ge-input::part(input-field){border:1px solid #c9dfb6;border-radius:24px;background:#f4f8eb;min-height:46px;}
+.ge-login-v5 .ge-input:focus-within::part(input-field){border-color:#347d53;box-shadow:0 0 0 3px #a7d58a65;}
+.ge-login-v5 #login-submit{background:#206b45;color:#fff;border-radius:30px;min-height:50px;box-shadow:0 5px 0 #154d32;transition:transform .18s,box-shadow .18s;margin-top:10px;}
+.ge-login-v5 #login-submit:hover:not([disabled]){transform:translateY(-2px);box-shadow:0 7px 0 #154d32;}
+.ge-login-v5 #login-submit:active:not([disabled]){transform:translateY(3px);box-shadow:0 2px 0 #154d32;}
+.ge-login-v5 .ge-auth-footer{color:#284a37;gap:6px;margin-top:14px;}
+.ge-login-v5 .ge-text-link{color:#175f3a;text-decoration:underline;text-underline-offset:3px;}
+.ge-login-v5 .ge-privacy-note{color:#506a55;margin-top:3px;font-size:.78rem;}
+.ge-login-v5 :focus-visible{outline:3px solid #387f52;outline-offset:3px;}
+@media(max-width:900px){.ge-login-v5 .ge-auth-visual-content{padding:28px;}.ge-login-v5 .ge-auth-panel{padding:56px 24px;}.ge-login-v5 .ge-auth-brand{margin-bottom:24px;}}
+@media(max-width:700px){.ge-login-v5 .ge-auth-shell{flex-direction:column;}.ge-login-v5 .ge-auth-visual{display:flex;width:100%;flex:auto;min-height:0;}.ge-login-v5 .ge-auth-visual-content{padding:26px 22px 34px;}.ge-login-v5 .ge-auth-brand{margin-bottom:20px;}.ge-login-v5 .ge-auth-hero-title{font-size:clamp(2.3rem,8vw,3.5rem);}.ge-login-v5 .ge-auth-feature{margin-top:18px;}.ge-login-v5 .ge-auth-feature>span{display:none;}.ge-login-v5 .ge-auth-panel{width:100%;min-height:0;padding:84px 18px 35px;}.ge-login-v5 .ge-auth-form{max-width:470px!important;}}
+@media(prefers-reduced-motion:reduce){.ge-login-v5 .ge-auth-visual-content,.ge-login-v5 .ge-auth-form,.ge-login-v5 #login-submit{animation:none!important;transition:none!important;transform:none!important;}}
+
+/* V5.1: coordinated scenery, keeping the form untouched. */
+.ge-login-v5 .ge-auth-visual[data-road-theme="night"]{background:radial-gradient(ellipse at 80% 5%,#326c4d,transparent 52%),linear-gradient(155deg,#205238,#123e2a 58%,#0d2e22);}
+.ge-login-v5 .ge-auth-visual[data-road-theme="sunrise"]{background:radial-gradient(ellipse at 88% 0%,#a06b49,transparent 60%),linear-gradient(155deg,#42694c,#254d38 60%,#17352a);}
+.ge-login-v5 .ge-auth-visual[data-road-theme="forest"]{background:radial-gradient(ellipse at 85% 5%,#518a63,transparent 50%),linear-gradient(155deg,#347b4f,#205639 65%,#153b2a);}
+.ge-login-v5 .ge-auth-visual[data-road-theme="sunset"]{background:radial-gradient(ellipse at 85% 8%,#945f63,transparent 55%),linear-gradient(155deg,#5e505b,#344d42 65%,#16362c);}
+.ge-login-v5 .ge-auth-visual[data-road-theme="rain"]{background:radial-gradient(ellipse at 85% 4%,#4e7174,transparent 52%),linear-gradient(155deg,#39595b,#294c42 62%,#18372f);}

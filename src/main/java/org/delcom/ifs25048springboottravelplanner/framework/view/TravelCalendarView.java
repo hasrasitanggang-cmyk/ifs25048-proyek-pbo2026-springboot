@@ -6,6 +6,8 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.dependency.JsModule;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.router.*;
 import org.delcom.ifs25048springboottravelplanner.adapter.presenter.CalendarPresenter;
@@ -21,6 +23,7 @@ import java.util.Locale;
 
 @Route(value = "calendar", layout = MainLayout.class)
 @PageTitle("Travel calendar | Green Explorer")
+@JsModule("./green-explorer-workspace-v7.js")
 @StyleSheet("context://green-explorer-motion-v3.css")
 public class TravelCalendarView extends VerticalLayout implements BeforeEnterObserver {
     private static final ZoneId ZONE = ZoneId.of("Asia/Jakarta");
@@ -55,6 +58,8 @@ public class TravelCalendarView extends VerticalLayout implements BeforeEnterObs
         Div panel = new Div(controls, monthCount, legend, calendar); panel.addClassName("ge-admin-panel");
         agenda.addClassName("ge-admin-panel");
         Div split = new Div(panel, agenda); split.addClassName("ge-calendar-split");
+        addClassNames("ge7-workspace", "ge7-calendar");
+        hero.getElement().appendChild(new Element("ge7-calendar-widget"));
         add(hero, next, split);
     }
     @Override
