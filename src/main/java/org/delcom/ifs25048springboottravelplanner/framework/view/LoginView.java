@@ -26,6 +26,7 @@ import org.delcom.ifs25048springboottravelplanner.framework.auth.AuthSession;
 @Route("login")
 @PageTitle("Sign in | Green Explorer")
 @StyleSheet("context://green-explorer-motion-v3.css")
+@com.vaadin.flow.component.dependency.JsModule("./green-explorer-a11y-v8.js")
 public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     private final transient AuthSession authSession;
     private final TextField username = new TextField("Username");

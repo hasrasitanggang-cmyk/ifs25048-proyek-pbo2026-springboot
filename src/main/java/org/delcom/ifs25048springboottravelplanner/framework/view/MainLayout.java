@@ -21,6 +21,7 @@ import org.delcom.ifs25048springboottravelplanner.domain.exception.DomainExcepti
 import org.delcom.ifs25048springboottravelplanner.framework.auth.AuthSession;
 
 @StyleSheet("context://green-explorer-motion-v3.css")
+@com.vaadin.flow.component.dependency.JsModule("./green-explorer-a11y-v8.js")
 public class MainLayout extends AppLayout implements BeforeEnterObserver {
     private final transient AuthSession authSession;
 
