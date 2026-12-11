@@ -34,6 +34,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     private final ProgressBar progress = AuthUi.progress("login-progress", "Signing in");
 
     public LoginView(AuthSession authSession) {
+        getElement().setAttribute("role", "main");
         this.authSession = authSession;
         SharedViewUi.prepareAuthPage(this);
         addClassName("ge-login-v5");

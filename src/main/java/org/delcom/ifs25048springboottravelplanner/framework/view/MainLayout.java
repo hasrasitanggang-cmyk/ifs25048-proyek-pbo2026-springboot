@@ -67,6 +67,8 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
     private void buildDrawer() {
         VerticalLayout drawer = new VerticalLayout();
         drawer.addClassName("ge-drawer-content");
+        drawer.getElement().setAttribute("role", "navigation");
+        drawer.getElement().setAttribute("aria-label", "Main navigation");
         drawer.setSizeFull();
         drawer.setPadding(true);
         drawer.setSpacing(true);

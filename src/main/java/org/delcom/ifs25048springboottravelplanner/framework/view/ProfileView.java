@@ -41,6 +41,7 @@ public class ProfileView extends VerticalLayout {
     private final Div photoSlot = new Div();
 
     public ProfileView(AuthSession authSession, UserUseCase userUseCase, org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images) {
+        getElement().setAttribute("role", "main");
         this.authSession = authSession;
         this.userUseCase = userUseCase; this.images = images;
         addClassName("ge-profile-page");
@@ -78,6 +79,8 @@ public class ProfileView extends VerticalLayout {
         identityText.setSpacing(false);
         H3 identityTitle = new H3("Explorer profile");
         identityTitle.addClassName("ge-card-title");
+        identityTitle.getElement().setAttribute("role", "heading");
+        identityTitle.getElement().setAttribute("aria-level", "2");
         Span identityHint = new Span("Your name and account details");
         identityHint.addClassName("ge-muted-text");
         identityText.add(identityTitle, identityHint);
@@ -109,6 +112,8 @@ public class ProfileView extends VerticalLayout {
         securityEyebrow.addClassName("ge-form-eyebrow");
         H3 securityTitle = new H3("Change your password");
         securityTitle.addClassName("ge-card-title");
+        securityTitle.getElement().setAttribute("role", "heading");
+        securityTitle.getElement().setAttribute("aria-level", "2");
         Paragraph securityCopy = new Paragraph("Use a unique password with at least 8 characters. Your password is stored as a BCrypt hash.");
         securityCopy.addClassName("ge-muted-text");
         for (PasswordField field : new PasswordField[]{currentPassword, newPassword, confirmPassword}) {

@@ -35,11 +35,14 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
     private final ProgressBar progress = AuthUi.progress("register-progress", "Creating account");
 
     public RegisterView(AuthUseCase authUseCase, AuthSession authSession) {
+        getElement().setAttribute("role", "main");
         this.authUseCase = authUseCase;
         this.authSession = authSession;
         SharedViewUi.prepareAuthPage(this);
 
         H2 title = new H2("Make room for\nthe unexpected.");
+        title.getElement().setAttribute("role", "heading");
+        title.getElement().setAttribute("aria-level", "1");
         title.addClassName("ge-auth-hero-title");
         Span note = new Span("GOOD TRIPS BEGIN WITH A SINGLE STEP.");
         note.addClassName("ge-auth-side-note");

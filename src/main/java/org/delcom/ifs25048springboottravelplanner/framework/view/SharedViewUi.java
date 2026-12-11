@@ -133,7 +133,10 @@ final class SharedViewUi {
         hero.addClassName("ge-admin-hero");
         Span eyebrow = new Span(eyebrowText);
         eyebrow.addClassName("ge-hero-eyebrow");
-        hero.add(eyebrow, new H2(title), new Paragraph(description));
+        H2 pageHeading = new H2(title);
+        pageHeading.getElement().setAttribute("role", "heading");
+        pageHeading.getElement().setAttribute("aria-level", "1");
+        hero.add(eyebrow, pageHeading, new Paragraph(description));
         return hero;
     }
 

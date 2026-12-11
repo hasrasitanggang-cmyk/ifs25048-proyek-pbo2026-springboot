@@ -59,6 +59,8 @@ public class TripView extends VerticalLayout implements BeforeEnterObserver {
         Div hero = new Div(); hero.addClassName("ge-trip-hero");
         Span eyebrow = new Span("GREEN EXPLORER / YOUR TRAVEL STUDIO"); eyebrow.addClassName("ge-hero-eyebrow");
         greeting.addClassName("ge-trip-heading");
+        greeting.getElement().setAttribute("role", "heading");
+        greeting.getElement().setAttribute("aria-level", "1");
         Paragraph intro = new Paragraph("Dream up a destination, build your itinerary, and travel with intention.");
         Button generate = primary("Generate with AI", () -> new TripAiDialog(auth, ai, trips, executor, this::refresh).open());
         Button manual = new Button("+ New journey", e -> edit(null)); manual.addClassName("ge-hero-secondary");

@@ -757,3 +757,59 @@ vaadin-app-layout.ge-app-layout::part(drawer) {
 @media(max-width:520px){.ge-app-layout .ge7-workspace{padding:12px!important;}.ge-app-layout .ge7-calendar .ge-calendar-grid{gap:4px;}.ge-app-layout .ge7-calendar .ge-calendar-day{min-height:40px;padding:0;}.ge-app-layout .ge7-calendar .ge-calendar-day::part(label){padding:0;}}
 @media(prefers-reduced-motion:reduce){.ge-app-layout .ge7-workspace *, .ge-app-layout .ge7-workspace *::before,.ge-app-layout .ge7-workspace *::after{animation:none!important;transition:none!important;}}
 /* GREEN EXPLORER V7 WORKSPACES - END */
+
+/* GREEN EXPLORER PROFILE PHOTO FIX */
+
+.ge-app-layout .ge7-profile .ge-avatar-button {
+    width: 100px !important;
+    height: 100px !important;
+    min-width: 100px !important;
+    max-width: 100px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    flex-shrink: 0;
+}
+
+.ge-app-layout .ge7-profile .ge-avatar-button::part(label) {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: visible;
+}
+
+.ge-app-layout .ge7-profile .ge-avatar-photo,
+.ge-app-layout .ge7-profile .ge-profile-avatar {
+    width: 100px !important;
+    height: 100px !important;
+    min-width: 100px;
+    max-width: none;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50% !important;
+    border: 4px solid #b7d996;
+    box-sizing: border-box;
+    display: block;
+    flex-shrink: 0;
+}
+
+.ge-app-layout .ge7-profile .ge-profile-identity {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 18px;
+    width: 100%;
+}
+
+.ge-app-layout .ge7-profile .ge-profile-identity > div {
+    flex-shrink: 0;
+}
+
+.ge-app-layout .ge7-profile .ge-profile-identity > vaadin-vertical-layout {
+    flex: 1;
+    min-width: 0;
+    width: auto !important;
+}

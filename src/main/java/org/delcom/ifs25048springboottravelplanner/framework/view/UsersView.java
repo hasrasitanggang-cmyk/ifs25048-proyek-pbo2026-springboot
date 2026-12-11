@@ -32,11 +32,15 @@ public class UsersView extends VerticalLayout implements BeforeEnterObserver {
     private boolean ready;
 
     public UsersView(AuthSession auth, UserUseCase users) {
+        getElement().setAttribute("role", "main");
         this.auth = auth; this.users = users;
         addClassName("ge-trip-page"); setWidthFull(); setPadding(false);
         Div hero = new Div(); hero.addClassName("ge-admin-hero");
         Span label = new Span("ADMINISTRATION / USER DIRECTORY"); label.addClassName("ge-hero-eyebrow");
-        hero.add(label, new H2("Meet your explorers."), new Paragraph("Review registered accounts and their journeys. This workspace is read-only."));
+        H2 pageHeading = new H2("Meet your explorers.");
+        pageHeading.getElement().setAttribute("role", "heading");
+        pageHeading.getElement().setAttribute("aria-level", "1");
+        hero.add(label, pageHeading, new Paragraph("Review registered accounts and their journeys. This workspace is read-only."));
         search.setPlaceholder("Name or username..."); search.setClearButtonVisible(true); search.setWidthFull();
         search.setValueChangeMode(ValueChangeMode.LAZY);
         search.addValueChangeListener(e -> refresh());
