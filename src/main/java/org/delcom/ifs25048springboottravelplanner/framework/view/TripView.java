@@ -55,7 +55,8 @@ public class TripView extends VerticalLayout implements BeforeEnterObserver {
                     @Qualifier("applicationTaskExecutor") Executor executor,
                     org.delcom.ifs25048springboottravelplanner.framework.media.ImageManager images) {
         this.auth = auth; this.trips = trips; this.presenter = presenter; this.images = images;
-        addClassName("ge-trip-page"); setWidthFull(); setPadding(false); setSpacing(false);
+        addClassName("ge-trip-page");
+        getElement().setAttribute("role", "main"); setWidthFull(); setPadding(false); setSpacing(false);
         Div hero = new Div(); hero.addClassName("ge-trip-hero");
         Span eyebrow = new Span("GREEN EXPLORER / YOUR TRAVEL STUDIO"); eyebrow.addClassName("ge-hero-eyebrow");
         greeting.addClassName("ge-trip-heading");
@@ -159,7 +160,7 @@ public class TripView extends VerticalLayout implements BeforeEnterObserver {
     }
     private Div stat(String title, String value) {
         Span label = new Span(title); label.addClassName("ge-stat-label");
-        H3 number = new H3(value); number.addClassName("ge-stat-value");
+        Div number = new Div(value); number.addClassName("ge-stat-value");
         Div box = new Div(label, number); box.addClassName("ge-stat"); return box;
     }
     private Div card(Trip t) {
